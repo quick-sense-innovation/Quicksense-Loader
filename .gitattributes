@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+dist/** linguist-generated=true
+src/assets.generated.js linguist-generated=true

@@ -1,0 +1,45 @@
+{
+  "name": "quicksense-loader",
+  "version": "1.0.0",
+  "description": "Seasonal animated brand loader for all Quick Sense websites",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/quicksense-loader.mjs",
+  "module": "./dist/quicksense-loader.mjs",
+  "types": "./dist/quicksense-loader.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/quicksense-loader.d.ts",
+      "default": "./dist/quicksense-loader.mjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.mjs"
+    },
+    "./quicksense-loader.js": "./dist/quicksense-loader.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "assets": "node tools/make-assets.mjs",
+    "bundle": "node tools/build.mjs",
+    "demo": "node tools/serve.mjs",
+    "test": "node --test tools/loader.test.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "animejs": "^5.1.0",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6"
+  }
+}

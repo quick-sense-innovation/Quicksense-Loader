@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Sense loader</title>
+<script src="../dist/quicksense-loader.js" data-auto></script>
+<style>
+:root{--ink:#17281c;--line:#cfdccf;--green:#0f7a2c;--lime:#b7d92b;--page:#fbfdf9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:auto;padding:32px 24px 72px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0;max-width:62ch;color:#46584b}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:24px}
+header p{margin-top:6px}
+button,.btn{display:inline-flex;align-items:center;font:600 15px/1 system-ui,"Segoe UI",sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;touch-action:manipulation;transition:background .15s,border-color .15s}
+button:hover,.btn:hover{border-color:var(--green)}
+button:active{background:#e9f3e4}
+:is(button,input,a,pre):focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.go{background:var(--green);border-color:var(--green);color:#fff}.go:hover{background:#0b6323}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.work{display:grid;gap:24px}.work>*{min-width:0}
+.stage{position:relative;height:min(62vh,520px);min-height:360px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#17281c}
+.stage qs-loader{position:absolute;z-index:0}
+.controls{display:grid;gap:20px;align-content:start}
+@media(min-width:960px){.work{grid-template-columns:minmax(0,1fr) 440px;gap:40px}.view{position:sticky;top:24px;align-self:start}}
+.under{margin-top:12px}
+.slide{display:flex;align-items:center;gap:12px;min-height:44px}
+input[type=range]{accent-color:var(--green);flex:1;min-width:0}
+input[type=text]{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid #8fa594;border-radius:10px;background:#fff;color:inherit}
+input[type=color]{width:56px;height:44px;padding:4px;border:1px solid #8fa594;border-radius:10px;background:#fff}
+output{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details>div{display:grid;gap:20px;padding-top:8px}
+section{margin-top:56px}
+.codehead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:16px}
+pre{margin:12px 0 0;padding:16px;background:#10261a;color:#e2f0df;border-radius:10px;overflow:auto;font:14px/1.6 ui-monospace,Consolas,monospace}
+.sizes{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;margin-top:16px}
+.sizes div{display:flex;align-items:center;gap:12px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Quick Sense loader</h1><p>Choose how it looks, then copy the code for your website. Today's season: <b id="today"></b>.</p></div>
+    <div class="row"><button class="go" id="full">Play full screen</button><button id="replay">Replay</button></div>
+  </header>
+
+  <div class="work">
+    <div class="view">
+      <div class="stage"><qs-loader overlay id="preview"></qs-loader></div>
+      <div class="under"><h3>Preview on a website that is</h3><div class="row" id="site" role="group" aria-label="Preview website"></div></div>
+    </div>
+    <div class="controls">
+      <div><h3>Season</h3><div class="row" id="season" role="group" aria-label="Season"></div></div>
+      <div><h3>Size</h3><div class="slide"><input type="range" id="size" min="50" max="420" value="170" aria-label="Loader size"><output id="sizeout">Auto</output><button id="sizeauto">Auto</button></div></div>
+      <div><h3><label for="text">Text</label></h3><input type="text" id="text" value="Sensing Your Site, Please Wait"></div>
+      <div><h3>Loader background</h3><div class="row"><span class="row" id="background" role="group" aria-label="Loader background"></span><input type="color" id="colour" value="#f6ead7" aria-label="Background colour" hidden></div></div>
+      <div><h3>Seasonal effect</h3><div class="row" id="effects" role="group" aria-label="Seasonal effect"></div></div>
+      <div><h3>Progress</h3><div class="row" id="progress" role="group" aria-label="Progress"></div><div class="slide" id="progrow" hidden><input type="range" id="prog" min="0" max="100" value="50" aria-label="Preview percent"><output id="progout">50%</output></div></div>
+      <details><summary>More options</summary><div>
+        <div><h3>Light or dark</h3><div class="row" id="theme" role="group" aria-label="Light or dark"></div></div>
+        <div><h3>Shortest time on screen</h3><div class="slide"><input type="range" id="min" min="0" max="5000" step="100" value="1200" aria-label="Shortest time on screen"><output id="minout">1.2 s</output></div></div>
+        <div><h3><label for="logo">Your own logo address</label></h3><input type="text" id="logo" placeholder="/logos/diwali.png"></div>
+      </div></details>
+    </div>
+  </div>
+
+  <section>
+    <h2>Your code</h2><p id="hint"></p>
+    <div class="codehead"><div class="row" id="tabs" role="tablist" aria-label="Where you use it"></div>
+    <div class="row"><button class="go" id="copy">Copy code</button><a class="btn" href="../dist/quicksense-loader.js" download>Download loader file</a></div></div>
+    <pre id="code" role="tabpanel" tabindex="0"></pre>
+    <div class="under" id="srcrow"><h3><label for="src">Address of the loader file</label></h3><input type="text" id="src" value="/quicksense-loader.js"></div>
+  </section>
+
+  <section>
+    <h2>Small sizes</h2>
+    <p>For cards, tables and buttons: only the logo, no page cover.</p>
+    <div class="sizes">
+      <qs-loader mark-only size="120"></qs-loader>
+      <qs-loader mark-only size="72"></qs-loader>
+      <div><qs-loader mark-only size="44"></qs-loader> Fetching orders</div>
+    </div>
+  </section>
+</main>
+<script>
+const L = window.QuickSenseLoader, $ = (id) => document.getElementById(id), pv = $('preview'), stage = document.querySelector('.stage');
+$('today').textContent = L.seasonFor();
+const TEXT = $('text').value;
+const now = { site: 'White', season: 'auto', size: '', background: 'site', effects: 'logo', progress: '', theme: 'auto', tab: 'html' };
+const SITES = {
+  White: 'background:#fff;color:#17281c', Dark: 'background:#12161c;color:#e8edf2', Cream: 'background:#f6ead7;color:#33261a',
+  Blue: 'background:#0b4a8f;color:#fff', Gradient: 'background:linear-gradient(160deg,#d9f0ff,#ffe3ec);color:#222',
+};
+const HINTS = {
+  html: 'Paste in the <head>. It covers the page and leaves by itself once the page has loaded.',
+  react: 'After: npm install github:USERNAME/quicksense-loader. Set show to false when your data is ready.',
+  js: 'With the loader file on the page, show it while something loads. It leaves even if the work fails.',
+  inside: 'Put this inside a card, table or button. It does not cover the page.',
+};
+
+/** Only what differs from the defaults, so the code stays short. */
+function chosen() {
+  const o = {}, bg = now.background === 'colour' ? $('colour').value : now.background;
+  if (now.season !== 'auto') o.season = now.season;
+  if (now.size) o.size = +now.size;
+  if ($('text').value !== TEXT) o.text = $('text').value;
+  if (bg !== 'site') o.background = bg;
+  if (now.effects !== 'logo') o.effects = now.effects;
+  if (now.theme !== 'auto') o.theme = now.theme;
+  if (+$('min').value !== 1200) o.minDuration = +$('min').value;
+  if ($('logo').value.trim()) o.logo = $('logo').value.trim();
+  return o;
+}
+const dash = (k) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+const attr = (v) => '"' + String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"';
+const jsx = (v) => (typeof v === 'number' || /["\\{}<>&]/.test(v) ? '{' + JSON.stringify(v) + '}' : '"' + v + '"');
+const CODE = {
+  html(o) {
+    const all = Object.entries(o).map(([k, v]) => 'data-' + dash(k) + '=' + attr(v)); if (now.progress) all.push('data-progress="page"');
+    return '<script src=' + attr($('src').value) + ' data-auto' + all.map((x) => '\n  ' + x).join('') + '><\/script>';
+  },
+  react(o) {
+    const all = Object.entries(o).map(([k, v]) => k + '=' + jsx(v)); if (now.progress) all.push('progress={percent}');
+    return "import { QuickSenseLoading } from 'quicksense-loader/react';\n\n<QuickSenseLoading show={loading}" + all.map((x) => '\n  ' + x).join('') + ' />';
+  },
+  js(o) {
+    const { text, ...rest } = o, all = Object.entries({ ...rest, ...(text !== undefined && { label: text }) }).map(([k, v]) => k + ': ' + JSON.stringify(v));
+    const opts = all.length ? '{\n  ' + all.join(',\n  ') + ',\n}' : '';
+    return now.progress ? 'QuickSenseLoader.show(' + opts + ');\nQuickSenseLoader.progress(50); // 0 to 100\nQuickSenseLoader.hide();'
+      : "await QuickSenseLoader.wrap(fetch('/api/orders')" + (opts && ', ' + opts) + ');';
+  },
+  inside(o) {
+    const { text, background, minDuration, ...rest } = o, all = Object.entries({ size: 72, ...rest }).map(([k, v]) => k + '=' + attr(v));
+    if (text !== undefined) all.push('label=' + attr(text)); else all.unshift('mark-only');
+    if (now.progress) all.push('progress="50"');
+    return '<qs-loader ' + all.join(' ') + '></qs-loader>';
+  },
+};
+function update() {
+  $('code').textContent = CODE[now.tab](chosen()); $('hint').textContent = HINTS[now.tab]; $('srcrow').hidden = now.tab !== 'html';
+}
+const set = (k, v) => (v === '' || v == null ? pv.removeAttribute(k) : pv.setAttribute(k, v));
+function group(id, items, apply, key = id, state = 'aria-pressed') {
+  const press = () => $(id).querySelectorAll('button').forEach((b) => b.setAttribute(state, b.dataset.v === now[key]));
+  for (const [v, name] of items) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = name;
+    if (id === 'tabs') b.setAttribute('role', 'tab');
+    b.onclick = () => { now[key] = v; apply?.(v); press(); update(); }; $(id).append(b);
+  }
+  press();
+}
+const background = () => { $('colour').hidden = now.background !== 'colour'; set('background', now.background === 'colour' ? $('colour').value : now.background); };
+const progress = () => { $('progrow').hidden = !now.progress; $('progout').textContent = $('prog').value + '%'; set('progress', now.progress && $('prog').value); };
+const size = (v) => { now.size = v; set('size', v); $('sizeout').textContent = v ? v + 'px' : 'Auto'; update(); };
+group('season', ['auto', 'original', 'winter', 'spring', 'summer', 'monsoon', 'autumn'].map((s) => [s, s[0].toUpperCase() + s.slice(1)]), (s) => document.querySelectorAll('main qs-loader').forEach((l) => l.setAttribute('season', s)));
+group('site', Object.keys(SITES).map((k) => [k, k]), (k) => { stage.style.cssText = SITES[k]; });
+group('background', [['site', "Website's own"], ['none', 'See-through'], ['season', 'Season colour'], ['colour', 'My colour']], background);
+group('effects', [['logo', 'Around logo'], ['full', 'Full screen'], ['off', 'Off']], (v) => set('effects', v));
+group('progress', [['', 'Off'], ['real', 'Real progress']], progress);
+group('theme', [['auto', 'Match website'], ['light', 'Light'], ['dark', 'Dark']], (v) => set('theme', v));
+group('tabs', [['html', 'Any website'], ['react', 'React / Next.js'], ['js', 'While data loads'], ['inside', 'Inside a page']], null, 'tab', 'aria-selected');
+$('size').oninput = (e) => size(e.target.value);
+$('sizeauto').onclick = () => size('');
+$('text').oninput = (e) => { pv.setAttribute('label', e.target.value); update(); };
+$('colour').oninput = () => { background(); update(); };
+$('prog').oninput = progress;
+$('min').oninput = (e) => { $('minout').textContent = (e.target.value / 1000).toFixed(1) + ' s'; update(); };
+$('logo').onchange = (e) => { set('logo', e.target.value.trim()); update(); };
+$('src').oninput = update;
+$('replay').onclick = () => { pv.hidden = true; pv.hidden = false; };
+$('full').onclick = async () => {
+  const before = document.body.style.cssText, { text, ...o } = chosen(); document.body.style.cssText = SITES[now.site];
+  await L.wrap(async () => {
+    for (let i = 1; i <= 20; i++) { await new Promise((r) => setTimeout(r, 190)); if (now.progress) L.progress(i * 5); }
+  }, { ...o, label: text, progress: now.progress ? 0 : null });
+  document.body.style.cssText = before;
+};
+$('copy').onclick = async () => {
+  let done = true;
+  try { await navigator.clipboard.writeText($('code').textContent); }
+  catch { const r = document.createRange(); r.selectNodeContents($('code')); getSelection().removeAllRanges(); getSelection().addRange(r); done = false; }
+  $('copy').textContent = done ? 'Copied' : 'Selected, press Ctrl+C'; setTimeout(() => { $('copy').textContent = 'Copy code'; }, 1800);
+};
+// opened from a real address (GitHub Pages, your server): offer that address
+if (!/^(localhost|127\.|$)/.test(location.hostname)) $('src').value = new URL('../dist/quicksense-loader.js', location.href).href;
+update();
+</script>
+</body>
+</html>
