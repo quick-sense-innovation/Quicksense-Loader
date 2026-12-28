@@ -95,10 +95,13 @@ class QsLoader extends Base {
         return `<line class="spark" stroke-width="${4.5 * k}" x1="${x + c * 8 * k}" y1="${jy + n * 8 * k}" x2="${x + c * 26 * k}" y2="${jy + n * 26 * k}" data-dx="${c * 20}" data-dy="${n * 20}"/>`;
       })).join('');
       const pc = (v) => +(v / A.box * 100).toFixed(2) + '%';
-      const sky = (A.sky || []).map(([n, l, t, r, b, x, y], i) => `<img class="sky ${n}" style="--i:${i};clip-path:inset(${pc(t)} ${pc(A.box - r)} ${pc(A.box - b)} ${pc(l)});transform-origin:${pc(x)} ${pc(y)}" src="${A[n]}" alt="" draggable="false">`).join('');
+      const sky = (A.sky || []).map(([n, l, t, r, b, x, y, f], i) => `<img class="sky ${n}" style="--i:${i};${f ? `--f:${f}%;` : ''}clip-path:inset(${pc(t)} ${pc(A.box - r)} ${pc(A.box - b)} ${pc(l)});transform-origin:${pc(x)} ${pc(y)}" src="${A[n]}" alt="" draggable="false">`).join('');
       const rockets = A.rockets ? `<svg class="rockets" ${vb} aria-hidden="true">${A.rockets.map((d, i) => `<path style="--i:${i}" pathLength="100" d="${d}" stroke-width="${4.5 * k}"/>`).join('')}</svg>` : '';
+      // monsoon: water hitting the umbrella and the cord, and drops the umbrella shakes off
+      const crown = ([x, y], i, c, n = 1) => `<path class="${c}" style="--i:${i};transform-origin:${x}px ${y}px" stroke-width="${3 * k * n}" d="M${x - 9 * k * n} ${y - 5 * k * n}l${-6 * k * n} ${-8 * k * n}M${x} ${y - 7 * k * n}v${-10 * k * n}M${x + 9 * k * n} ${y - 5 * k * n}l${6 * k * n} ${-8 * k * n}"/>`;
+      const wet = A.canopy ? `<svg class="water" ${vb} aria-hidden="true">${A.splash.map((p, i) => crown(p, i, 'splash')).join('')}${A.fling.map(([x, y, dx, dy]) => `<circle class="fling" cx="${x}" cy="${y}" r="${4.2 * k}" style="--dx:${dx * 34 * k}px;--dy:${dy * 34 * k}px"/>`).join('')}${effects === 'off' ? '' : [1, 6, 3, 8, 5].map((c, i) => crown(A.canopy[c], i, 'patter', .7)).join('')}</svg>` : '';
       const light = A.light ? `<svg class="light" ${vb} aria-hidden="true"><defs><radialGradient id="${id}s"><stop stop-color="#FFD54A" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD54A" stop-opacity=".25"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient></defs><circle cx="${A.light[0]}" cy="${A.light[1]}" r="${A.light[2]}" fill="url(#${id}s)"/></svg>` : '';
-      mark = `${light}${sky}${rockets}
+      mark = `${light}${sky}${rockets}${layer('umbrella')}
         <svg ${vb} aria-hidden="true"><defs>
           <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${A.box}" height="${A.box}"><path class="draw" pathLength="100" d="${A.cord}" fill="none" stroke="#fff" stroke-width="${A.cordWidth}" stroke-dasharray="100 200"/></mask></defs>
           <image href="${A.cordImage}" width="${A.box}" height="${A.box}" mask="url(#${id}m)"/></svg>
@@ -107,7 +110,7 @@ class QsLoader extends Base {
         <div class="lift"><svg ${vb} aria-hidden="true" style="position:absolute;inset:0">${A.panes.map(([x, y, w, h], i) => `<rect class="pane" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="lit" style="--i:${i}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</svg>
           <img class="house" src="${A.house}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%">
           <svg ${vb} aria-hidden="true" style="position:absolute;inset:0"><defs><radialGradient id="${id}h"><stop stop-color="#FFE27A" stop-opacity=".85"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient></defs><circle class="halo" style="fill:url(#${id}h)" cx="${wx}" cy="${wy}" r="${62 * k}"/></svg></div>
-        ${layer('body')}<div class="charge"><i></i></div>${A.bow ? `<div class="bow" style="--_bow:url(${A.bow})"><img src="${A.bow}" alt="" draggable="false"><i></i></div>` : ''}${layer('hat')}
+        ${wet}${layer('body')}<div class="charge"><i></i></div>${A.bow ? `<div class="bow" style="--_bow:url(${A.bow})"><img src="${A.bow}" alt="" draggable="false"><i></i></div>` : ''}${layer('hat')}
         <svg ${vb} aria-hidden="true">${A.arcs ? arc(ar, -1, 0) + arc(ar, 1, 0) + arc(ar * 1.17, -1, 1) + arc(ar * 1.17, 1, 1) : ''}${sparks}</svg>`;
     } else {
       mark = `<img class="flat" src="${esc(logo)}" alt="" draggable="false">`;
@@ -117,16 +120,18 @@ class QsLoader extends Base {
 
     const scene = effects === 'off' ? '' : S.scene === 'sun' ? `<svg class="sun" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="60" fill="currentColor" opacity=".55"/><g fill="currentColor" opacity=".6">${Array.from({ length: 16 }, (_, i) => `<rect x="98" y="${i % 2 ? 20 : 12}" width="4" height="${i % 2 ? 12 : 20}" rx="2" transform="rotate(${i * 22.5} 100 100)"/>`).join('')}</g></svg>`
       : S.scene === 'puddle' ? `<svg class="puddle" viewBox="0 0 499 499" aria-hidden="true">${[[90, 474, 60], [250, 484, 90], [410, 472, 64]].map(([x, y, r], i) => `<ellipse style="--i:${i}" cx="${x}" cy="${y}" rx="${r}" ry="${r * .17}"/>`).join('')}</svg>` : '';
-    const fx = effects === 'off' ? ['', ''] : this._particles(S.particle, effects === 'full');
+    const fx = effects === 'off' ? ['', ''] : S.particle === 'shower' && A?.canopy ? this._shower(A, effects === 'full') : this._particles(S.particle === 'shower' ? 'rain' : S.particle, effects === 'full');
     const layer1 = `<div class="fx ${effects}" aria-hidden="true">${fx[0]}</div>`, layer2 = `<div class="fx front ${effects}" aria-hidden="true">${fx[1]}</div>`, full = effects === 'full';
 
+    const dry = fx[2] ? `<div class="fx logo" aria-hidden="true">${fx[2]}</div>` : '';
     this.shadowRoot.innerHTML = `<style>${css}</style><div class="root" part="root"><div class="bg"></div>${full ? layer1 : ''}
-      <div class="stack" part="stack">${full ? '' : layer1}<div class="mark" part="mark" style="--_shift:${A ? A.shift : 0}%${A ? `;--_bodymask:url(${A.glow || A.body})` : ''}">${scene}${mark}</div>${extra}<p class="label" part="label"><span></span><i>.</i><i>.</i><i>.</i></p>${full ? '' : layer2}</div>
+      <div class="stack" part="stack">${full ? dry : layer1}<div class="mark" part="mark" style="--_shift:${A ? A.shift : 0}%${A ? `;--_bodymask:url(${A.glow || A.body})` : ''}">${scene}${mark}</div>${extra}<p class="label" part="label"><span></span><i>.</i><i>.</i><i>.</i></p>${full ? '' : layer2}</div>
       ${full ? layer2 : ''}</div>`;
     this._root = this.shadowRoot.querySelector('.root');
     this._art = A;
     this._root.classList.toggle('tip', !!A?.rockets);
     this._root.classList.toggle('sunny', !!A?.light);
+    this._root.classList.toggle('wet', !!A?.canopy);
     this._season = S; this._look = '';
     this._resize(); this._sync(); this._text(); this._progress();
   }
@@ -174,6 +179,20 @@ class QsLoader extends Base {
     return out;
   }
 
+  /** Rain around the umbrella: outside it falls to the ground, above it stops at the canopy. */
+  _shower(A, full) {
+    const at = (u) => { const c = A.canopy, i = Math.max(1, c.findIndex((p) => p[0] >= u)), [a, b] = [c[i - 1], c[i]]; return a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); };
+    const drop = (x, end, i) => {
+      const s = rnd(26, 54), d = rnd(.75, 1.15) * (end + 24) / 136; // same speed, shorter way
+      return `<span class="p rain" style="--x:${(x + (end + 24) * .087).toFixed(1)}%;--e:${end.toFixed(1)};--s:calc(var(--_size)*${(s / 210).toFixed(3)});--c:var(--_c${i % 3});--o:${rnd(.5, .9).toFixed(2)};--d:${d.toFixed(2)}s;--w:-${rnd(0, d).toFixed(2)}s"></span>`;
+    };
+    let out = '';
+    const [l, r] = [A.canopy[0][0], A.canopy.at(-1)[0]], fx = (u) => 50 + (u / A.box - .5) / 2.1 * 100;
+    for (let i = 0; i < 13; i++) { const u = l + (i + Math.random()) / 13 * (r - l); out += drop(fx(u), 50 + ((at(u) + 14) / A.box - .5) / 1.55 * 100, i); }
+    for (let i = 0; i < 14; i++) out += drop(i % 2 ? rnd(fx(r) + 4, 96) : rnd(0, fx(l) - 7), 112, i);
+    return full ? [this._particles('rain', true).join(''), '', out] : [out, ''];
+  }
+
   /** Plug, cord, house drops onto the pins, sparks, text. About 1.1s. */
   _intro() {
     const $ = (s) => [...this._root.querySelectorAll(s)];
@@ -188,7 +207,7 @@ class QsLoader extends Base {
       // the whole plug takes the hit, then settles
       go('.mark', { transform: ['none', 'translateY(2.6%) scale(1.025,.965)', 'translateY(-1%) scale(.992,1.012)', 'none'], duration: 420, delay: land, ease: 'ease-out' });
       for (const s of $('.spark')) this._anims.push(waapi.animate(s, { opacity: [0, 1, 1, 0], transform: ['translate(0,0)', `translate(${s.dataset.dx}px,${s.dataset.dy}px)`], duration: 380, delay: land, ease: OUT }));
-      if (this._art.light) { this._sunrise(go, $, land); } else {
+      if (this._art.light) { this._sunrise(go, $, land); } else if (this._art.canopy) { this._umbrella(go, $, land); } else {
       go('.hat', { opacity: [0, 1], delay: land + 60, ...fade });
       go('.hat', { transform: ['translateY(-42%) rotate(24deg)', 'none'], duration: 760, delay: land + 60, ease: spring({ bounce: .42, duration: 420 }) });
       // the bow ties itself, then the first fireworks open
@@ -207,6 +226,16 @@ class QsLoader extends Base {
     go('.label', { opacity: [0, 1], duration: 260, delay: 480, ease: 'linear' });
     go('.label', { transform: ['translateY(60%)', 'none'], duration: 560, delay: 480, ease: OUT });
     this._live = setTimeout(() => this._root?.classList?.add('live'), land + 480);
+  }
+
+  /** Monsoon: a closed umbrella rises from behind the roof and springs open; the first drops fall. */
+  _umbrella(go, $, land) {
+    const pose = (x, y, sx, sy, turn = 0) => `translate(${x}%,${y}%) rotate(${turn - 20.6}deg) scale(${sx},${sy}) rotate(20.6deg)`;
+    go('.umbrella', { opacity: [0, 1], delay: land + 40, duration: 60, ease: 'linear' });
+    go('.umbrella', { transform: [pose(11, 29, .08, .9), pose(0, -1.5, .13, 1.08)], duration: 230, delay: land + 40, ease: OUT });
+    go('.umbrella', { transform: [pose(0, -1.5, .13, 1.08), pose(0, .5, 1.12, .92, 3), pose(0, 0, .95, 1.03, -2), pose(0, 0, 1.02, .99, .6), pose(0, 0, 1, 1)], duration: 560, delay: land + 270, ease: 'ease-out' });
+    $('.drop').forEach((d, i) => this._anims.push(waapi.animate(d, { opacity: [0, 1, 1, 0], transform: ['translateY(-34%)', 'translateY(var(--f))'], duration: 400, delay: land + 110 + i * 45, ease: 'cubic-bezier(.5,0,.9,.6)' })));
+    go('.patter', { opacity: [0, 0], duration: land + 420 });
   }
 
   /** Summer: leaves sprout from the cord, the sun comes up behind them, the straw hat is thrown on. */

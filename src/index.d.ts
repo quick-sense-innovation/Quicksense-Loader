@@ -15,7 +15,7 @@ export interface SeasonDefinition {
   from?: string; to?: string;
   /** Can be switched off with festivals: 'off' */
   festival?: boolean; accent?: string; accentDark?: string; bg: string; bgDark?: string;
-  particle?: 'snow' | 'petal' | 'rain' | 'leaf' | 'ember' | 'confetti' | 'mote' | 'none'; scene?: 'sun' | 'puddle'; colors?: string[]; colorsDark?: string[];
+  particle?: 'snow' | 'petal' | 'rain' | 'shower' | 'leaf' | 'ember' | 'confetti' | 'mote' | 'none'; scene?: 'sun' | 'puddle'; colors?: string[]; colorsDark?: string[];
 }
 export declare const QuickSenseLoader: {
   show(options?: LoaderOptions): HTMLElement | null;

@@ -43,12 +43,27 @@ const SUMMER_ART = {
   light: [915, 850, 250],
 };
 
+const MONSOON_ART = {
+  ...art.monsoon, box: 1060, shift: 0,
+  cordImage: art.monsoon.cord, cord: 'M466 910C470 960 503 986 554 986C663 986 708 858 823 858C863 858 893 870 930 908', cordWidth: 95, pulse: 12,
+  panes: [[424, 398, 38, 37], [476, 398, 39, 37], [424, 444, 38, 39], [476, 444, 39, 39]],
+  window: [469, 440], joint: [469, 651, 168],
+  // three drops: [layer, left, top, right, bottom, pivot x, pivot y, fall to the cord in % of the logo]
+  sky: [['drop', 676, 220, 742, 325, 727, 230, 52], ['drop', 735, 285, 790, 374, 776, 294, 45], ['drop', 662, 344, 733, 450, 718, 354, 40]],
+  // where those drops hit the cord
+  splash: [[712, 868], [762, 846], [700, 876]],
+  // top edge of the umbrella: rain stops here, so the house stays dry
+  canopy: [[132, 420], [168, 320], [223, 220], [288, 145], [348, 104], [438, 82], [518, 75], [618, 85], [708, 125], [786, 200]],
+  // drops the umbrella shakes off: [x, y, direction x, direction y]
+  fling: [[140, 390, -1, -.15], [208, 220, -.9, -.6], [328, 95, -.45, -1], [518, 65, .2, -1], [678, 95, .7, -.85], [795, 190, 1, -.35]],
+};
+
 /**
  * One entry per season. `art` is the logo, everything else is mood.
  *   from / to   : 'MM-DD' every year, or 'YYYY-MM-DD' for one time only; inclusive, used by season="auto"
  *   festival    : true = a website can switch it off with festivals="off"
  *   bg / bgDark : only used with background="season"; normally the site's own background stays
- *   particle    : snow | petal | rain | leaf | ember | confetti | mote | none
+ *   particle    : snow | petal | rain | shower (rain that stops at the logo's umbrella) | leaf | ember | confetti | mote | none
  *   scene       : optional extra behind the logo: sun | puddle
  * New seasonal logo? Swap `art`, or use { logo: 'https://.../diwali.png' }.
  */
@@ -57,7 +72,7 @@ export const seasons = {
   winter:   { art: WINTER_ART, from: '11-15', to: '02-14', bg: '#DFECF6', bgDark: '#0E2032', particle: 'snow', colors: ['#5B9DC4', '#8DBEDB', '#A9CFE4'], colorsDark: ['#CFE6F5', '#8DBEDB', '#FFFFFF'] },
   spring:   { art: ORIGINAL_ART, from: '02-15', to: '03-31', bg: '#EDF7E6', bgDark: '#10231A', particle: 'petal', colors: ['#F29BB4', '#F7BDCB', '#E9789A'] },
   summer:   { art: SUMMER_ART, from: '04-01', to: '06-30', bg: '#FFF3C4', bgDark: '#2A2008', particle: 'mote', colors: ['#F5A800', '#FFC62E', '#A9CF1B'], colorsDark: ['#FFD25A', '#FFE9A3', '#C4EE3F'], accent: '#B06F00', accentDark: '#FFD25A' },
-  monsoon:  { art: ORIGINAL_ART, from: '07-01', to: '09-30', bg: '#D7E7EA', bgDark: '#0F2229', particle: 'rain', scene: 'puddle', colors: ['#4F93A8', '#7FB4C4'] },
+  monsoon:  { art: MONSOON_ART, from: '07-01', to: '09-30', bg: '#D7E7EA', bgDark: '#0F2229', particle: 'shower', colors: ['#3E9BD0', '#6DB6DC', '#5AA7C8'], colorsDark: ['#7CC8F2', '#A9DCF7', '#5FB2E0'], accent: '#1676AD', accentDark: '#6CC7F5' },
   autumn:   { art: ORIGINAL_ART, from: '10-01', to: '11-14', bg: '#FCEBD3', bgDark: '#28180B', particle: 'leaf', colors: ['#E07A1F', '#C9501C', '#EBA92B'] },
   // the hat says 2027, so this one carries full dates and never comes back with an old year on it
   newyear:  { art: NEWYEAR_ART, festival: true, from: '2026-12-26', to: '2027-01-07', bg: '#FFF4DA', bgDark: '#10231A', particle: 'confetti', colors: ['#D99A0B', '#C8201E', '#2C8A35'], colorsDark: ['#FFD25A', '#F0524B', '#7CC93F'], accent: '#B06F00', accentDark: '#FFD25A' },

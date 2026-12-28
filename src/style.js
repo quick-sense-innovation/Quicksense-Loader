@@ -72,6 +72,25 @@ svg{overflow:visible}
 @keyframes shine{0%,48%{transform:none}60%{transform:scale(1.07)}82%,100%{transform:none}}
 @keyframes ray{0%,48%{transform:none}53%{transform:scale(.9)}62%{transform:scale(1.13)}76%,100%{transform:none}}
 @keyframes light{0%,46%{opacity:.45}60%,74%{opacity:1}100%{opacity:.45}}
+/* Monsoon: drops land on the cord, that starts the current; when the window lights the umbrella shakes itself dry */
+.umbrella{transform-origin:45.9% 34.9%}
+.water path{fill:none;stroke:#2F9FE6;stroke-linecap:round;opacity:0}.water .fling{fill:#2F9FE6;opacity:0}
+.dark .water path{stroke:#7CC8F2}.dark .water .fling{fill:#7CC8F2}
+.live .umbrella{animation:shake 2.4s ease-in-out infinite}
+.live .drop{animation:drip 2.4s linear infinite;animation-delay:calc((var(--i) - 2)*80ms)}
+.live .splash{animation:splash 2.4s ease-out infinite;animation-delay:calc((var(--i) - 2)*80ms)}
+.live .fling{animation:fling 2.4s ease-out infinite}
+.live .patter{animation:patter .9s ease-out infinite;animation-delay:calc(var(--i)*-.37s)}
+@keyframes shake{0%,47%{transform:none}52%{transform:rotate(5deg)}57%{transform:rotate(-4deg)}62%{transform:rotate(2.6deg)}67%{transform:rotate(-1.2deg)}73%,100%{transform:none}}
+@keyframes drip{0%,10%{opacity:0;transform:scale(.1)}11%{opacity:1;transform:scale(.1);animation-timing-function:cubic-bezier(.2,.9,.3,1.2)}26%,76%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.5,0,.9,.6)}94%{opacity:1;transform:translateY(var(--f))}95%,100%{opacity:0;transform:translateY(var(--f))}}
+@keyframes splash{0%,93%{opacity:0;transform:scale(.3)}94.5%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes fling{0%,50%{opacity:0;transform:none}53%{opacity:1}70%{opacity:.9}78%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.5)}}
+@keyframes patter{0%{opacity:0;transform:scale(.3)}15%{opacity:.9}45%,100%{opacity:0;transform:scale(1.1)}}
+.wet .p.rain{animation-name:shower}
+@keyframes shower{from{transform:translate3d(0,-24cqh,0) rotate(6.7deg)}to{transform:translate3d(calc((var(--e) + 24)*-.118cqh),calc(var(--e)*1cqh - 100%),0) rotate(6.7deg)}}
+.wet .fx.full .p.rain{animation-name:rain}
+/* full screen: the rain keeps clear of the logo, which has its own sheltered rain */
+.wet .fx.full{--_r:min(var(--_want,var(--qs-size,var(--_conf,clamp(120px,25vmin,190px)))),76cqw,58cqh);-webkit-mask:radial-gradient(circle at 50% calc(50% - 20px),#0000 calc(var(--_r)*.7),#000 calc(var(--_r)*1.15));mask:radial-gradient(circle at 50% calc(50% - 20px),#0000 calc(var(--_r)*.7),#000 calc(var(--_r)*1.15))}
 
 .known .lit{animation:none!important;transition:opacity .35s ease-out}
 .known .lit.on{opacity:1}
