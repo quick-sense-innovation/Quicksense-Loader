@@ -58,6 +58,20 @@ svg{overflow:visible}
 @keyframes twinkle{0%,24%,100%{transform:none}12%{transform:scale(.45) rotate(40deg)}}
 @keyframes rocket{0%,43%{stroke-dashoffset:22;opacity:0}45%{opacity:1}57%{stroke-dashoffset:-84;opacity:1}59%,100%{stroke-dashoffset:-100;opacity:0}}
 @keyframes gleam{0%,36%{opacity:0;transform:translateX(0)}41%{opacity:1}56%{opacity:1}62%,100%{opacity:0;transform:translateX(290%)}}
+/* Summer: the current passes the leaves and they perk up; when the window lights, the sun shines and the hat is tipped */
+.sunny .hat,.hatback{transform-origin:17% 38%}
+.sunny .light{opacity:.5}
+.sunny .sun{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;translate:none}
+.live.sunny .hat,.live .hatback{animation:doff 2.4s cubic-bezier(.3,0,.3,1) infinite}
+.live .sky.leaf{animation:perk 2.4s ease-in-out infinite;--t:calc((var(--i)*22 - 145)*1deg)}
+.live.sunny .sun{animation:shine 2.4s ease-in-out infinite}
+.live .ray{animation:ray 2.4s ease-in-out infinite;animation-delay:calc((var(--i) - 1)*55ms)}
+.live .light{animation:light 2.4s ease-in-out infinite}
+@keyframes doff{0%,47%{transform:none}56%{transform:rotate(-5.5deg)}66%{transform:rotate(1.2deg)}72%,100%{transform:none}}
+@keyframes perk{0%,5%{transform:none}12%{transform:rotate(var(--t)) scale(1.06)}20%{transform:rotate(calc(var(--t)*-.4))}28%,58%{transform:none}74%{transform:rotate(calc(var(--t)*.25))}92%,100%{transform:none}}
+@keyframes shine{0%,48%{transform:none}60%{transform:scale(1.07)}82%,100%{transform:none}}
+@keyframes ray{0%,48%{transform:none}53%{transform:scale(.9)}62%{transform:scale(1.13)}76%,100%{transform:none}}
+@keyframes light{0%,46%{opacity:.45}60%,74%{opacity:1}100%{opacity:.45}}
 
 .known .lit{animation:none!important;transition:opacity .35s ease-out}
 .known .lit.on{opacity:1}
@@ -90,6 +104,10 @@ svg{overflow:visible}
 .p svg{display:block;width:100%;height:100%;animation:sway var(--sd,4s) ease-in-out infinite alternate}
 .p.rain{width:max(1px,calc(var(--_size,200px)*.008));height:var(--s);border-radius:2px;background:linear-gradient(#0000,var(--c));animation-name:rain}
 .p.confetti svg{animation-name:flutter;animation-timing-function:linear;animation-direction:normal}
+.p.mote{animation-name:rise}
+.p.mote svg{animation-name:drift}
+@keyframes rise{from{transform:translate3d(0,108cqh,0)}to{transform:translate3d(var(--dx),-14cqh,0)}}
+@keyframes drift{from{transform:translateX(-90%) scale(.45);opacity:.35}to{transform:translateX(90%) scale(.9);opacity:1}}
 @keyframes flutter{from{transform:rotate(var(--r0)) rotateX(0)}to{transform:rotate(calc(var(--r0) + 180deg)) rotateX(360deg)}}
 @keyframes fall{from{transform:translate3d(0,-14cqh,0)}to{transform:translate3d(var(--dx),112cqh,0)}}
 @keyframes rain{from{transform:translate3d(0,-24cqh,0) rotate(8deg)}to{transform:translate3d(-16cqh,112cqh,0) rotate(8deg)}}

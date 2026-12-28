@@ -25,6 +25,7 @@ const SHAPES = {
   petal: '<path fill="currentColor" d="M12 2C19 7 20 15 12 22 4 15 5 7 12 2Z"/>',
   leaf: '<path fill="currentColor" d="M12 1C20 6 21 14 12.7 19.500V23h-1.400V19.500C3 14 4 6 12 1Z"/><path stroke="#0003" fill="none" d="M12 5v14M12 10l4-3M12 14l5-3.500M12 10 8 7M12 14l-5-3.500"/>',
   confetti: '<rect x="6" y="3" width="9" height="17" rx="1.5" fill="currentColor"/>',
+  mote: '<circle cx="12" cy="12" r="5" fill="currentColor"/>',
   ember: '<circle cx="12" cy="12" r="6" fill="currentColor"/>',
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -96,12 +97,13 @@ class QsLoader extends Base {
       const pc = (v) => +(v / A.box * 100).toFixed(2) + '%';
       const sky = (A.sky || []).map(([n, l, t, r, b, x, y], i) => `<img class="sky ${n}" style="--i:${i};clip-path:inset(${pc(t)} ${pc(A.box - r)} ${pc(A.box - b)} ${pc(l)});transform-origin:${pc(x)} ${pc(y)}" src="${A[n]}" alt="" draggable="false">`).join('');
       const rockets = A.rockets ? `<svg class="rockets" ${vb} aria-hidden="true">${A.rockets.map((d, i) => `<path style="--i:${i}" pathLength="100" d="${d}" stroke-width="${4.5 * k}"/>`).join('')}</svg>` : '';
-      mark = `${sky}${rockets}
+      const light = A.light ? `<svg class="light" ${vb} aria-hidden="true"><defs><radialGradient id="${id}s"><stop stop-color="#FFD54A" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD54A" stop-opacity=".25"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient></defs><circle cx="${A.light[0]}" cy="${A.light[1]}" r="${A.light[2]}" fill="url(#${id}s)"/></svg>` : '';
+      mark = `${light}${sky}${rockets}
         <svg ${vb} aria-hidden="true"><defs>
           <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${A.box}" height="${A.box}"><path class="draw" pathLength="100" d="${A.cord}" fill="none" stroke="#fff" stroke-width="${A.cordWidth}" stroke-dasharray="100 200"/></mask></defs>
           <image href="${A.cordImage}" width="${A.box}" height="${A.box}" mask="url(#${id}m)"/></svg>
         <svg class="pulse" ${vb} aria-hidden="true"><path pathLength="100" d="${A.cord}" stroke="#D2FF4D" stroke-opacity=".45" stroke-width="${A.pulse * 2.3}"/><path pathLength="100" d="${A.cord}" stroke="#FBFFE8" stroke-width="${A.pulse}"/></svg>
-        ${layer('pins')}
+        ${layer('pins')}${layer('hatback')}
         <div class="lift"><svg ${vb} aria-hidden="true" style="position:absolute;inset:0">${A.panes.map(([x, y, w, h], i) => `<rect class="pane" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="lit" style="--i:${i}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</svg>
           <img class="house" src="${A.house}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%">
           <svg ${vb} aria-hidden="true" style="position:absolute;inset:0"><defs><radialGradient id="${id}h"><stop stop-color="#FFE27A" stop-opacity=".85"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient></defs><circle class="halo" style="fill:url(#${id}h)" cx="${wx}" cy="${wy}" r="${62 * k}"/></svg></div>
@@ -124,6 +126,7 @@ class QsLoader extends Base {
     this._root = this.shadowRoot.querySelector('.root');
     this._art = A;
     this._root.classList.toggle('tip', !!A?.rockets);
+    this._root.classList.toggle('sunny', !!A?.light);
     this._season = S; this._look = '';
     this._resize(); this._sync(); this._text(); this._progress();
   }
@@ -185,6 +188,7 @@ class QsLoader extends Base {
       // the whole plug takes the hit, then settles
       go('.mark', { transform: ['none', 'translateY(2.6%) scale(1.025,.965)', 'translateY(-1%) scale(.992,1.012)', 'none'], duration: 420, delay: land, ease: 'ease-out' });
       for (const s of $('.spark')) this._anims.push(waapi.animate(s, { opacity: [0, 1, 1, 0], transform: ['translate(0,0)', `translate(${s.dataset.dx}px,${s.dataset.dy}px)`], duration: 380, delay: land, ease: OUT }));
+      if (this._art.light) { this._sunrise(go, $, land); } else {
       go('.hat', { opacity: [0, 1], delay: land + 60, ...fade });
       go('.hat', { transform: ['translateY(-42%) rotate(24deg)', 'none'], duration: 760, delay: land + 60, ease: spring({ bounce: .42, duration: 420 }) });
       // the bow ties itself, then the first fireworks open
@@ -194,6 +198,7 @@ class QsLoader extends Base {
         const delay = land + 40 + i * 90;
         this._anims.push(waapi.animate(s, { opacity: [0, 1], delay, ...fade }), waapi.animate(s, { transform: ['scale(.08)', 'none'], duration: 520, delay, ease: OUT }));
       });
+      }
     } else {
       go('.flat', { opacity: [0, 1], ...fade });
       go('.flat', { transform: ['translateY(-22%) scale(.9)', 'none'], duration: 760, ease: spring({ bounce: .4, duration: 420 }) });
@@ -202,6 +207,18 @@ class QsLoader extends Base {
     go('.label', { opacity: [0, 1], duration: 260, delay: 480, ease: 'linear' });
     go('.label', { transform: ['translateY(60%)', 'none'], duration: 560, delay: 480, ease: OUT });
     this._live = setTimeout(() => this._root?.classList?.add('live'), land + 480);
+  }
+
+  /** Summer: leaves sprout from the cord, the sun comes up behind them, the straw hat is thrown on. */
+  _sunrise(go, $, land) {
+    const pop = (el, from, delay, duration, ease) => this._anims.push(
+      waapi.animate(el, { opacity: [0, 1], delay, duration: 140, ease: 'linear' }), waapi.animate(el, { transform: [from, 'none'], delay, duration, ease }));
+    $('.sky.leaf').forEach((l, i) => pop(l, `scale(.05) rotate(${i ? -55 : 55}deg)`, land - 120 + i * 90, 640, spring({ bounce: .4, duration: 400 })));
+    $('.sun').forEach((s) => pop(s, 'translateY(9%) scale(.6)', land + 60, 520, OUT));
+    $('.ray').forEach((r, i) => pop(r, 'scale(.55)', land + 260 + i * 45, 320, OUT));
+    go('.light', { opacity: [0, .5], delay: land + 200, duration: 500, ease: 'ease-out' });
+    go('.hat,.hatback', { opacity: [0, 1], delay: land - 60, duration: 120, ease: 'linear' });
+    go('.hat,.hatback', { transform: ['translate(52%,-34%) rotate(64deg)', 'translate(16%,-22%) rotate(20deg)', 'translate(0,-6%) rotate(-7deg)', 'translate(0,1%) rotate(2.5deg)', 'none'], duration: 700, delay: land - 60, ease: 'cubic-bezier(.3,.1,.3,1)' });
   }
 
   _text() {

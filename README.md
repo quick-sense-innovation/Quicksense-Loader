@@ -9,8 +9,8 @@ Sabhi Quick Sense websites ke liye ek hi animated loader. Season ke hisaab se lo
 | Tareeka | Kab | Kaise |
 |---|---|---|
 | **File** | Koi bhi website | `dist/quicksense-loader.js` apni site mein upload karo |
-| **npm** | React, Next.js, Vue | `npm install github:quick-sense-innovation/Quicksense-Loader#v1.1.0` |
-| **Link** | Repo **public** ho tabhi | `https://cdn.jsdelivr.net/gh/quick-sense-innovation/Quicksense-Loader@v1.1.0/dist/quicksense-loader.js` |
+| **npm** | React, Next.js, Vue | `npm install github:quick-sense-innovation/Quicksense-Loader#v1.2.0` |
+| **Link** | Repo **public** ho tabhi | `https://cdn.jsdelivr.net/gh/quick-sense-innovation/Quicksense-Loader@v1.2.0/dist/quicksense-loader.js` |
 
 Repo private ho to npm wala tareeka tabhi chalega jab us computer ya server (Vercel, Render) ko repo ka access ho. File wala tareeka hamesha chalta hai.
 
@@ -128,7 +128,7 @@ CSS se ye bhi: `--qs-text` (text ka rang), `--qs-font`, `--qs-z`.
 |---|---|---|---|
 | winter | 15 Nov - 14 Feb | Winter | Snow, topi girti hai |
 | spring | 15 Feb - 31 Mar | Original | Pankhudiyan |
-| summer | 1 Apr - 30 Jun | Original | Sooraj |
+| summer | 1 Apr - 30 Jun | Summer | Straw hat udkar aati hai, cord par pattiyan ugti hain, sooraj nikalta hai |
 | monsoon | 1 Jul - 30 Sep | Original | Baarish |
 | autumn | 1 Oct - 14 Nov | Original | Patte |
 | **newyear** (festival) | 26 Dec 2026 - 7 Jan 2027 | New Year 2027 | Aatishbaazi, bow bandhta hai, confetti |
@@ -152,7 +152,7 @@ QuickSenseLoader.addSeason('diwali', {
 });
 ```
 
-`particle`: `snow`, `petal`, `rain`, `leaf`, `ember`, `confetti`, `none`. `scene`: `sun`, `puddle`. Aisa logo ek hi piece mein animate hota hai.
+`particle`: `snow`, `petal`, `rain`, `leaf`, `ember`, `confetti`, `mote` (upar uthte sunehre kan), `none`. `scene`: `sun`, `puddle`. Aisa logo ek hi piece mein animate hota hai.
 
 **Sabhi sites par hamesha ke liye** badalna ho to `src/seasons.js` badlo, phir neeche wale steps.
 
@@ -164,7 +164,7 @@ npm run bundle
 npm test
 ```
 
-`Logo/` ki file badli ho to `npm run bundle` se pehle `npm run assets`. `dist` ko bhi commit karo, websites wahi use karti hain. Phir naya tag banao (`v1.1.1`) aur websites mein version badlo.
+`Logo/` ki file badli ho to `npm run bundle` se pehle `npm run assets`. `dist` ko bhi commit karo, websites wahi use karti hain. Phir naya tag banao (`v1.2.1`) aur websites mein version badlo.
 
 | Folder | Kya hai |
 |---|---|

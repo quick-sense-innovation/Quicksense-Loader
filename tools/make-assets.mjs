@@ -6,6 +6,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const ORIGINAL = 'Logo/Original Logo/iconofqsi-removebg-preview.png';
 const WINTER = 'Logo/Winter logo/Snowy Green House Plug Logo.png';
 const NEWYEAR = 'Logo/New Year logo/Festive 2027 House Plug Icon.png';
+const SUMMER = 'Logo/Summer logo/Quick_Sense_Summer_Icon_Minimal.png';
 const PREVIEW = process.argv[2]; // optional folder for a visual check
 
 const load = async (file, crop) => {
@@ -171,6 +172,76 @@ async function newyear() {
   return { house, pins, body, bow, cord, hat, fire, stars, glow };
 }
 
+async function summer() {
+  const im = await load(SUMMER), W = im.w, at = (x, y) => (y * W + x) * 4;
+  const parts = components(im, 40), touches = (i) => [-1, 1, -W, W].some((s) => parts.of[i + s] > 0);
+  for (let i = 0; i < parts.of.length; i++) if (parts.of[i] ? parts.boxes[parts.of[i] - 1].n < 120 : !touches(i)) im.d[i * 4 + 3] = 0;
+  const [house, pins, body, cord, hat, hatback, sun, ray, leaf] = Array.from({ length: 9 }, () => blank(im));
+  const line = (pts) => (x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return b[1] + (a[1] - b[1]) * Math.max(0, Math.min(1, (b[0] - x) / (b[0] - a[0]))); } return pts.at(-1)[1]; };
+
+  // lower edge of the front brim: a rough line, then snapped to the first green pixel under it
+  const rough = line([[164, 478], [188, 458], [200, 443], [230, 421], [270, 404], [322, 390], [342, 383], [430, 340], [510, 292], [574, 246], [610, 222], [640, 208], [700, 190], [812, 190]]);
+  const snapped = Array.from({ length: W }, (_, x) => {
+    const y0 = Math.round(rough(x)); if (x < 326 || x > 572) return y0;
+    for (let y = y0 - 16; y < y0 + 20; y++) { const i = at(x, y); if (im.d[i + 1] >= im.d[i]) return y - 1; }
+    return y0;
+  });
+  const brim = snapped.map((v, x) => (x < 326 || x > 572 ? v : snapped.slice(x - 7, x + 8).sort((a, b) => a - b)[7]));
+  // straw = brown pixels connected to the hat, so the house's cream highlights stay on the house
+  const straw = new Uint8Array(W * im.h), q = [[215, 470], [770, 260], [625, 260]];
+  while (q.length) {
+    const [x, y] = q.pop(), i = at(x, y); if (straw[i / 4] || y > 540 || im.d[i + 3] < 8 || im.d[i] <= im.d[i + 1] * 1.08) continue;
+    straw[i / 4] = 1; q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  const wireTop = line([[735, 1100], [808, 1008], [848, 980], [886, 967], [913, 960], [960, 946], [1100, 946]]);
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < W; x++) {
+    const i = at(x, y); if (!im.d[i + 3]) continue;
+    if (x > 755 && y > 660 && y < 890 && parts.of[i / 4] !== parts.biggest) { put((x > 798 && x < 1026 && y > 757 && !(x < 823 && y < 812) && !(x < 867 && y < 769) && !(x > 1003 && y < 789) && !(x > 960 && y < 761)) ? sun : ray, im, x, y); continue; }
+    if ((x > 750 || (x > 730 && y > 900)) && y > 800 && y < Math.min(wireTop(x), x < 850 ? 971 : 9999)) { put(leaf, im, x, y); continue; }
+    if (x < 815 && y < 540) {
+      if (y <= brim[x]) { put(hat, im, x, y); if (y > brim[x] - 7) put(hatback, im, x, y); continue; }
+      if (straw[i / 4] || x < 236 || (x > 724 && y < 372)) { put(hatback, im, x, y); continue; }
+    }
+    const wire = y >= 1054 || (x >= 600 && y >= 1000) || (x >= 750 && y > 692);
+    if (y < 692) put(house, im, x, y); else if (!wire) put(body, im, x, y);
+    if (wire || (y >= 1030 && x > 486 && x < 556)) put(cord, im, x, y);
+  }
+  // stems reach a little behind the cord
+  for (let x = 884; x < 914; x++) { const t = Math.floor(wireTop(x)) - 2; for (let y = t; y < t + 14; y++) put(leaf, im, x, y, 1, x, t); }
+
+  // the roof under the hat: both slopes continue up to a rounded top
+  const C = 518, edge = (x) => 188 + 1.025 * Math.sqrt((x - C) ** 2 + 196) + 3 * smooth(x, C, 570), src = Buffer.from(house.d), LIME = [184, 217, 3];
+  const clean = (x, y) => {
+    const d = y - edge(x); if (d < -4) return null;
+    const sx = x < C ? 288 : 606, j = at(sx, Math.round(edge(sx) + Math.min(d, 47))), t = smooth(d, 30, 46), a = d < 0 ? 1 + d / 4 : 1;
+    return [0, 1, 2].map((k) => im.d[j + k] * (1 - t) + LIME[k] * t).concat(255 * a);
+  };
+  for (let x = 322; x < 612; x++) for (let y = 180; y <= brim[x] + 2; y++) {
+    const c = clean(x, y); if (c) house.d.set(c.map(Math.round), at(x, y));
+  }
+  // its shadow leaves the roof and travels with the hat
+  for (let x = 300; x < 590; x++) for (let y = brim[x] + 1; y < brim[x] + 100; y++) {
+    const i = at(x, y), c = clean(x, y); if (!c || c[3] < 250 || src[i + 3] < 250) continue;
+    const win = smooth(x, 441, 456) * smooth(y, 334, 347), keep = Math.max(win, 1 - smooth(x, 300, 350), smooth(y - brim[x], 55, 98));
+    const dark = Math.min(.85, Math.max(0, 1 - src[i + 1] / c[1])) * (1 - keep);
+    for (let k = 0; k < 3; k++) house.d[i + k] = c[k] * (1 - keep) + src[i + k] * keep;
+    if (dark > .03) hat.d.set([28, 46, 0, Math.round(dark * 255)], i);
+  }
+  // the inside of the hat continues behind the house, for the moment it flies in
+  const under = (x) => { let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { const t = (lo + hi) / 2, u = 1 - t; (312 * u ** 3 + 3 * 440 * u * u * t + 3 * 640 * u * t * t + 724 * t ** 3 < x) ? lo = t : hi = t; } const u = 1 - lo; return 528 * u ** 3 + 3 * 528 * u * u * lo + 3 * 460 * u * lo * lo + 373 * lo ** 3; };
+  const seen = Buffer.from(hatback.d);
+  for (let x = 236; x < 736; x++) for (let y = brim[x] - 6; y < (x < 312 ? 526 : x > 724 ? 370 : under(x)); y++) {
+    const i = at(x, y); if (seen[i + 3] > 250) continue;
+    const e = (x < 312 ? 526 : x > 724 ? 370 : under(x)) - y, t = smooth(e, 4, 60), n = Math.sin(x * .21 + y * .33) * Math.sin(x * .27 - y * .19) * 9;
+    hatback.d.set([178, 124, 58].map((v, k) => Math.max(0, Math.round(v * (1 - t) + [84, 52, 14][k] * t + n))).concat(255), i);
+  }
+  const doors = [[396, 479, 536, 691], [571, 655, 536, 691]]; doors.pad = 16;
+  splitDoors(im, house, pins, doors);
+  for (const [x0, x1, y0] of doors) for (let y = y0; y < 700; y++) for (let x = x0 - 4; x <= x1 + 4; x++)
+    put(pins, im, x, y, 1, Math.min(x1 - 18, Math.max(x0 + 18, x)), Math.min(682, Math.max(y0 + 22, y)));
+  return { house, pins, body, cord, hat, hatback, sun, ray, leaf };
+}
+
 function components(im, min) {
   const of = new Int32Array(im.w * im.h), boxes = []; let biggest = 0, best = 0;
   for (let s = 0; s < of.length; s++) {
@@ -191,11 +262,11 @@ function components(im, min) {
 
 const layers = async (set, width, quality) => { const o = {}; for (const k in set) { const b = await webp(set[k], width, quality); o[k] = uri(b); if (PREVIEW) preview.push(b); } return o; };
 const preview = [];
-const o = await layers(await original(), 499), w = await layers(await winter(), 640), n = await layers(await newyear(), 600, 70);
+const o = await layers(await original(), 499), w = await layers(await winter(), 640), n = await layers(await newyear(), 600, 70), s = await layers(await summer(), 600, 70);
 
-const out = { original: o, winter: w, newyear: n };
+const out = { original: o, winter: w, newyear: n, summer: s };
 writeFileSync('src/assets.generated.js', '// Generated by tools/make-assets.mjs - do not edit by hand.\nexport default ' + JSON.stringify(out) + ';\n');
-console.log('original KB', (JSON.stringify(out.original).length / 1024).toFixed(0), 'winter KB', (JSON.stringify(out.winter).length / 1024).toFixed(0), 'new year KB', (JSON.stringify(out.newyear).length / 1024).toFixed(0));
+for (const k in out) console.log(k, (JSON.stringify(out[k]).length / 1024).toFixed(0) + ' KB');
 
 if (PREVIEW) {
   mkdirSync(PREVIEW, { recursive: true });
