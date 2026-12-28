@@ -58,6 +58,7 @@ pre{margin:12px 0 0;padding:16px;background:#10261a;color:#e2f0df;border-radius:
     </div>
     <div class="controls">
       <div><h3>Season</h3><div class="row" id="season" role="group" aria-label="Season"></div></div>
+      <div><h3>Festival logos on their dates</h3><div class="row" id="festivals" role="group" aria-label="Festival logos"></div></div>
       <div><h3>Size</h3><div class="slide"><input type="range" id="size" min="50" max="420" value="170" aria-label="Loader size"><output id="sizeout">Auto</output><button id="sizeauto">Auto</button></div></div>
       <div><h3><label for="text">Text</label></h3><input type="text" id="text" value="Sensing Your Site, Please Wait"></div>
       <div><h3>Loader background</h3><div class="row"><span class="row" id="background" role="group" aria-label="Loader background"></span><input type="color" id="colour" value="#f6ead7" aria-label="Background colour" hidden></div></div>
@@ -91,16 +92,17 @@ pre{margin:12px 0 0;padding:16px;background:#10261a;color:#e2f0df;border-radius:
 </main>
 <script>
 const L = window.QuickSenseLoader, $ = (id) => document.getElementById(id), pv = $('preview'), stage = document.querySelector('.stage');
-$('today').textContent = L.seasonFor();
+const today = () => { const s = L.seasonFor(); $('today').textContent = s === 'newyear' ? 'New Year' : s; };
+today();
 const TEXT = $('text').value;
-const now = { site: 'White', season: 'auto', size: '', background: 'site', effects: 'logo', progress: '', theme: 'auto', tab: 'html' };
+const now = { site: 'White', season: 'auto', size: '', background: 'site', effects: 'logo', festivals: 'on', progress: '', theme: 'auto', tab: 'html' };
 const SITES = {
   White: 'background:#fff;color:#17281c', Dark: 'background:#12161c;color:#e8edf2', Cream: 'background:#f6ead7;color:#33261a',
   Blue: 'background:#0b4a8f;color:#fff', Gradient: 'background:linear-gradient(160deg,#d9f0ff,#ffe3ec);color:#222',
 };
 const HINTS = {
   html: 'Paste in the <head>. It covers the page and leaves by itself once the page has loaded.',
-  react: 'After: npm install github:USERNAME/quicksense-loader. Set show to false when your data is ready.',
+  react: 'After: npm install github:quick-sense-innovation/Quicksense-Loader. Set show to false when your data is ready.',
   js: 'With the loader file on the page, show it while something loads. It leaves even if the work fails.',
   inside: 'Put this inside a card, table or button. It does not cover the page.',
 };
@@ -121,26 +123,27 @@ function chosen() {
 const dash = (k) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 const attr = (v) => '"' + String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"';
 const jsx = (v) => (typeof v === 'number' || /["\\{}<>&]/.test(v) ? '{' + JSON.stringify(v) + '}' : '"' + v + '"');
+const noFest = () => (now.festivals === 'off' ? "QuickSenseLoader.configure({ festivals: 'off' }); // once, when your app starts\n\n" : '');
 const CODE = {
   html(o) {
-    const all = Object.entries(o).map(([k, v]) => 'data-' + dash(k) + '=' + attr(v)); if (now.progress) all.push('data-progress="page"');
+    const all = Object.entries(o).map(([k, v]) => 'data-' + dash(k) + '=' + attr(v)); if (now.festivals === 'off') all.push('data-festivals="off"'); if (now.progress) all.push('data-progress="page"');
     return '<script src=' + attr($('src').value) + ' data-auto' + all.map((x) => '\n  ' + x).join('') + '><\/script>';
   },
   react(o) {
     const all = Object.entries(o).map(([k, v]) => k + '=' + jsx(v)); if (now.progress) all.push('progress={percent}');
-    return "import { QuickSenseLoading } from 'quicksense-loader/react';\n\n<QuickSenseLoading show={loading}" + all.map((x) => '\n  ' + x).join('') + ' />';
+    return "import { QuickSenseLoading } from 'quicksense-loader/react';\n" + (noFest() && "import QuickSenseLoader from 'quicksense-loader';\n\n" + noFest().trim() + '\n') + "\n<QuickSenseLoading show={loading}" + all.map((x) => '\n  ' + x).join('') + ' />';
   },
   js(o) {
     const { text, ...rest } = o, all = Object.entries({ ...rest, ...(text !== undefined && { label: text }) }).map(([k, v]) => k + ': ' + JSON.stringify(v));
     const opts = all.length ? '{\n  ' + all.join(',\n  ') + ',\n}' : '';
-    return now.progress ? 'QuickSenseLoader.show(' + opts + ');\nQuickSenseLoader.progress(50); // 0 to 100\nQuickSenseLoader.hide();'
-      : "await QuickSenseLoader.wrap(fetch('/api/orders')" + (opts && ', ' + opts) + ');';
+    return noFest() + (now.progress ? 'QuickSenseLoader.show(' + opts + ');\nQuickSenseLoader.progress(50); // 0 to 100\nQuickSenseLoader.hide();'
+      : "await QuickSenseLoader.wrap(fetch('/api/orders')" + (opts && ', ' + opts) + ');');
   },
   inside(o) {
     const { text, background, minDuration, ...rest } = o, all = Object.entries({ size: 72, ...rest }).map(([k, v]) => k + '=' + attr(v));
     if (text !== undefined) all.push('label=' + attr(text)); else all.unshift('mark-only');
     if (now.progress) all.push('progress="50"');
-    return '<qs-loader ' + all.join(' ') + '></qs-loader>';
+    return (noFest() && '<script>' + noFest().trim() + '<\/script>\n') + '<qs-loader ' + all.join(' ') + '></qs-loader>';
   },
 };
 function update() {
@@ -159,7 +162,8 @@ function group(id, items, apply, key = id, state = 'aria-pressed') {
 const background = () => { $('colour').hidden = now.background !== 'colour'; set('background', now.background === 'colour' ? $('colour').value : now.background); };
 const progress = () => { $('progrow').hidden = !now.progress; $('progout').textContent = $('prog').value + '%'; set('progress', now.progress && $('prog').value); };
 const size = (v) => { now.size = v; set('size', v); $('sizeout').textContent = v ? v + 'px' : 'Auto'; update(); };
-group('season', ['auto', 'original', 'winter', 'spring', 'summer', 'monsoon', 'autumn'].map((s) => [s, s[0].toUpperCase() + s.slice(1)]), (s) => document.querySelectorAll('main qs-loader').forEach((l) => l.setAttribute('season', s)));
+group('season', ['auto', 'original', 'winter', 'spring', 'summer', 'monsoon', 'autumn', 'newyear'].map((s) => [s, s === 'newyear' ? 'New Year' : s[0].toUpperCase() + s.slice(1)]), (s) => document.querySelectorAll('main qs-loader').forEach((l) => l.setAttribute('season', s)));
+group('festivals', [['on', 'On'], ['off', 'Off']], (v) => { L.configure({ festivals: v }); today(); });
 group('site', Object.keys(SITES).map((k) => [k, k]), (k) => { stage.style.cssText = SITES[k]; });
 group('background', [['site', "Website's own"], ['none', 'See-through'], ['season', 'Season colour'], ['colour', 'My colour']], background);
 group('effects', [['logo', 'Around logo'], ['full', 'Full screen'], ['off', 'Off']], (v) => set('effects', v));

@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 
 const ORIGINAL = 'Logo/Original Logo/iconofqsi-removebg-preview.png';
 const WINTER = 'Logo/Winter logo/Snowy Green House Plug Logo.png';
+const NEWYEAR = 'Logo/New Year logo/Festive 2027 House Plug Icon.png';
 const PREVIEW = process.argv[2]; // optional folder for a visual check
 
 const load = async (file, crop) => {
@@ -91,6 +92,85 @@ async function winter() {
   return { house, pins, body, cord, hat, glow };
 }
 
+async function newyear() {
+  const im = await load(NEWYEAR), W = im.w, at = (x, y) => (y * W + x) * 4;
+  const parts = components(im, 40), of = (x, y) => parts.of[y * W + x];
+  // faint specks left by the background remover
+  const touches = (i) => [-1, 1, -W, W].some((s) => parts.of[i + s] > 0);
+  for (let i = 0; i < parts.of.length; i++) if (parts.of[i] ? parts.boxes[parts.of[i] - 1].n < 120 : !touches(i)) im.d[i * 4 + 3] = 0;
+  const [house, pins, body, bow, cord, hat, fire, stars, glow] = Array.from({ length: 9 }, () => blank(im));
+  const warm = (i) => im.d[i + 3] > 20 && im.d[i] > im.d[i + 1] + 6 && im.d[i] > 70; // gold, red and their brown edges
+  const STAR = [[384, 200, 454, 274], [288, 560, 356, 632], [830, 724, 882, 778]];
+
+  // plug outline: straight sides, then the rounded bottom
+  const inPlug = (x, y, m = 0) => { const c = 578, hw = 219 + m, top = 830; return y >= 700 && (y <= top ? Math.abs(x - c) <= hw : ((x - c) / hw) ** 2 + ((y - top) / (200 + m)) ** 2 <= 1); };
+  const ribbon = new Uint8Array(W * im.h), brim = new Int16Array(W);
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < W; x++) {
+    const i = at(x, y); if (!im.d[i + 3]) continue;
+    const main = of(x, y) === parts.biggest, near = !of(x, y);
+    if (STAR.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d) && !main) { put(stars, im, x, y); continue; }
+    // soft edges belong to the firework they touch
+    if (!main && (!near || (x > 775 && y > 500 && y < 750 && !inPlug(x, y, 6)) || (x < 300 && y < 520))) { put(fire, im, x, y); continue; }
+    if (x < 440 && y > 250 && y < 505 && warm(i)) { put(fire, im, x, y); continue; }
+    if (y < 460 && x > 465 && (warm(i) || y < 275 || x > 858)) { put(hat, im, x, y); brim[x] = y; continue; }
+    if (y > 676 && y < 1015 && !(y > 955 && x > 700) && (y > 706 || x < 385) && (warm(i) || (y > 700 && !inPlug(x, y, 4) && (x < 420 || x > 790)))) { ribbon[y * W + x] = 1; continue; }
+    if (x < 500 && y < 480 && y < 296 + (500 - x) * .905) { put(fire, im, x, y); continue; } // soft edges of the sparks
+    if (y >= 676 && y < 1015 && x < 352) { ribbon[y * W + x] = 1; continue; }
+    const wire = y >= 1076 || (y >= 1034 && x > 640) || (y >= 960 && x >= 745);
+    if (y < 697) put(house, im, x, y); else if (!wire) put(body, im, x, y);
+    if (wire || (y >= 1050 && x > 536 && x < 604)) put(cord, im, x, y);
+  }
+  // the bow takes a soft rim of its own shadow with it; the plug underneath is healed
+  const R = 14, rim = new Uint8Array(ribbon.length); // R + 1 on the ribbon, falling to 1 at the rim's edge
+  for (let y = R; y < im.h - R; y++) for (let x = R; x < W - R; x++) if (ribbon[y * W + x])
+    for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const near = R + 1 - Math.ceil(Math.hypot(a, b)), j = (y + b) * W + x + a; if (near > rim[j]) rim[j] = near; }
+  for (let y = 676; y < 1030; y++) for (let x = 0; x < W; x++) if (rim[y * W + x] && (y >= 700 || ribbon[y * W + x]))
+    if (ribbon[y * W + x] || inPlug(x, y)) put(bow, im, x, y, smooth(rim[y * W + x], 0, 9));
+  const healed = [];
+  for (let x = 340; x < 820; x++) for (let y = 700; y < 1030; y++) {
+    if (!rim[y * W + x] || !inPlug(x, y)) continue;
+    let a = y, b = y; while (a > 700 && rim[a * W + x]) a--; while (b < 1030 && rim[b * W + x]) b++;
+    const okA = im.d[at(x, a) + 3] > 240 && !rim[a * W + x], okB = im.d[at(x, b) + 3] > 240 && !rim[b * W + x] && inPlug(x, b, -8);
+    if (!okA && !okB) continue;
+    const t = okA && okB ? (y - a) / (b - a) : okA ? 0 : 1, i = at(x, y);
+    for (let k = 0; k < 3; k++) body.d[i + k] = im.d[at(x, a) + k] * (1 - t) + im.d[at(x, b) + k] * t;
+    body.d[i + 3] = 255; healed.push([x, y]);
+  }
+  for (let pass = 0; pass < 3; pass++) { // even out the healed plastic, sideways only
+    const from = Buffer.from(body.d);
+    for (const [x, y] of healed) for (let k = 0; k < 3; k++) { let s = 0, n = 0; for (let a = -22; a <= 22; a++) { const j = at(x + a, y); if (from[j + 3] > 250) { s += from[j + k]; n++; } } if (n) body.d[at(x, y) + k] = s / n; }
+  }
+  // roof under the hat: slide along the left slope, then mirror, so the bevel stays real
+  const C = 575, slope = 0.905, src = Buffer.from(house.d);
+  const roof = (x, y) => { for (let k = 0; k < 240; k++) { const sx = x - k, sy = Math.round(y + k * slope); if (sx < 300) return -1; if (sx < 470) return at(sx, sy); } return -1; };
+  for (let x = 470; x < 860; x++) for (let y = 215; y < brim[x] + 5; y++) {
+    const j = roof(x > C ? 2 * C - x : x, y), i = at(x, y);
+    for (let k = 0; k < 4; k++) house.d[i + k] = j < 0 ? 0 : src[j + k];
+  }
+  // slivers of old roof edge under the brim stay with the hat
+  for (let x = 470; x < 860; x++) for (let y = brim[x] + 1; brim[x] && y < brim[x] + 34; y++) {
+    const j = roof(x > C ? 2 * C - x : x, y), i = at(x, y);
+    if (!src[i + 3] || (j >= 0 && src[j + 3] > 200)) continue;
+    put(hat, im, x, y); if (j < 0 || src[j + 3] < 20) house.d[i + 3] = 0;
+  }
+  // the hat's shadow leaves the roof and travels with the hat
+  for (let x = 470; x < 860; x++) for (let y = brim[x] + 1; brim[x] && y < brim[x] + 46; y++) {
+    const j = roof(x > C ? 2 * C - x : x, y), i = at(x, y);
+    if (j < 0 || src[j + 3] < 250 || src[i + 3] < 250) continue;
+    const keep = smooth(y - brim[x], 26, 45), dark = Math.min(.8, Math.max(0, 1 - src[i + 1] / src[j + 1])) * (1 - keep);
+    for (let k = 0; k < 3; k++) house.d[i + k] = src[j + k] * (1 - keep) + src[i + k] * keep;
+    if (dark > .03) { hat.d[i] = 38; hat.d[i + 1] = 52; hat.d[i + 2] = 0; hat.d[i + 3] = dark * 255; }
+  }
+  const doors = [[446, 532, 545, 696], [614, 700, 545, 696]]; doors.pad = 16;
+  splitDoors(im, house, pins, doors);
+  // pins reach a little under the door frame, so no light shows through
+  for (const [x0, x1, y0, y1] of doors) for (let y = y0 + 2; y <= y1 + 4; y++) for (let x = x0 + 2; x <= x1 - 2; x++)
+    put(pins, im, x, y, 1, Math.min(x1 - 16, Math.max(x0 + 18, x)), Math.min(690, Math.max(y0 + 20, y)));
+  for (const [x0, x1] of doors) for (let y = 688; y < 702; y++) for (let x = x0 - 5; x <= x1 + 5; x++) put(pins, im, x, y, 1, Math.min(x1 - 16, Math.max(x0 + 18, x)), 690);
+  for (let i = 0; i < body.d.length; i += 4) if (body.d[i + 3] && rim[i / 4] < 8) glow.d[i + 3] = body.d[i + 3];
+  return { house, pins, body, bow, cord, hat, fire, stars, glow };
+}
+
 function components(im, min) {
   const of = new Int32Array(im.w * im.h), boxes = []; let biggest = 0, best = 0;
   for (let s = 0; s < of.length; s++) {
@@ -109,18 +189,17 @@ function components(im, min) {
   return { of, boxes, biggest };
 }
 
-const layers = async (set, width) => { const o = {}; for (const k in set) { const b = await webp(set[k], width); o[k] = uri(b); if (PREVIEW) preview.push(b); } return o; };
+const layers = async (set, width, quality) => { const o = {}; for (const k in set) { const b = await webp(set[k], width, quality); o[k] = uri(b); if (PREVIEW) preview.push(b); } return o; };
 const preview = [];
-const o = await layers(await original(), 499), w = await layers(await winter(), 640);
+const o = await layers(await original(), 499), w = await layers(await winter(), 640), n = await layers(await newyear(), 600, 70);
 
-const out = { original: o, winter: w };
+const out = { original: o, winter: w, newyear: n };
 writeFileSync('src/assets.generated.js', '// Generated by tools/make-assets.mjs - do not edit by hand.\nexport default ' + JSON.stringify(out) + ';\n');
-console.log('original KB', (JSON.stringify(out.original).length / 1024).toFixed(0), 'winter KB', (JSON.stringify(out.winter).length / 1024).toFixed(0));
+console.log('original KB', (JSON.stringify(out.original).length / 1024).toFixed(0), 'winter KB', (JSON.stringify(out.winter).length / 1024).toFixed(0), 'new year KB', (JSON.stringify(out.newyear).length / 1024).toFixed(0));
 
 if (PREVIEW) {
   mkdirSync(PREVIEW, { recursive: true });
   const cells = await Promise.all(preview.map((b) => sharp(b).resize(300, 300).flatten({ background: '#c33bd6' }).toBuffer()));
-  await sharp({ create: { width: 1800, height: 610, channels: 3, background: '#fff' } }).composite([
-    ...cells.map((input, i) => ({ input, left: (i < 4 ? i : i - 4) * 300, top: i < 4 ? 0 : 305 }
-))]).png().toFile(PREVIEW + "/layers.png");
+  await sharp({ create: { width: 1800, height: Math.ceil(cells.length / 6) * 305, channels: 3, background: '#fff' } })
+    .composite(cells.map((input, i) => ({ input, left: (i % 6) * 300, top: Math.floor(i / 6) * 305 }))).png().toFile(PREVIEW + '/layers.png');
 }

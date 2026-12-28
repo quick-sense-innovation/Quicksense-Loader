@@ -8,7 +8,7 @@ const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefine
 const Base = isBrowser ? HTMLElement : class {}; // safe to import during SSR
 const OUT = 'cubic-bezier(.16,1,.3,1)', DROP = 'cubic-bezier(.5,0,.85,.4)';
 const config = {
-  season: 'auto', theme: 'auto', background: 'site', effects: 'logo', size: '', logo: '', progress: '',
+  season: 'auto', festivals: 'on', theme: 'auto', background: 'site', effects: 'logo', size: '', logo: '', progress: '',
   text: 'Sensing Your Site, Please Wait', minDuration: 1200, maxDuration: 15000,
 };
 const SIZES = { sm: '96px', md: '', lg: '240px' };
@@ -24,6 +24,7 @@ const SHAPES = {
   snow: '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' + [0, 60, 120, 180, 240, 300].map((a) => `<path transform="rotate(${a} 12 12)" d="M12 12V2M12 6.4 9.4 4M12 6.4 14.6 4M12 9.4 10.2 7.8M12 9.4l1.8-1.6"/>`).join('') + '</g>',
   petal: '<path fill="currentColor" d="M12 2C19 7 20 15 12 22 4 15 5 7 12 2Z"/>',
   leaf: '<path fill="currentColor" d="M12 1C20 6 21 14 12.7 19.500V23h-1.400V19.500C3 14 4 6 12 1Z"/><path stroke="#0003" fill="none" d="M12 5v14M12 10l4-3M12 14l5-3.500M12 10 8 7M12 14l-5-3.500"/>',
+  confetti: '<rect x="6" y="3" width="9" height="17" rx="1.5" fill="currentColor"/>',
   ember: '<circle cx="12" cy="12" r="6" fill="currentColor"/>',
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -53,7 +54,7 @@ class QsLoader extends Base {
   /** The season on screen right now, e.g. "winter". */
   get activeSeason() {
     const asked = this.getAttribute('season') || config.season;
-    return seasons[asked] ? asked : seasonFor(new Date());
+    return seasons[asked] ? asked : seasonFor(new Date(), config.festivals !== 'off');
   }
 
   _stop() {
@@ -82,7 +83,7 @@ class QsLoader extends Base {
     let mark, extra = '';
     if (A) {
       const layer = (n) => (A[n] ? `<img class="${n}" src="${A[n]}" alt="" draggable="false">` : '');
-      const vb = `viewBox="0 0 ${A.box} ${A.box}"`, [wx, wy] = A.window, [ax, ay, ar] = A.arcs, k = A.box / 499;
+      const vb = `viewBox="0 0 ${A.box} ${A.box}"`, [wx, wy] = A.window, [ax, ay, ar] = A.arcs || [], k = A.box / 499;
       const arc = (r, side, i) => {
         const t = .5, x = ax + side * r * Math.cos(t), y = r * Math.sin(t);
         return `<path class="arc" style="--i:${i};transform-origin:${ax}px ${ay}px" stroke-width="${(5 - i) * k}" d="M${x} ${ay - y}A${r} ${r} 0 0 ${side > 0 ? 1 : 0} ${x} ${ay + y}"/>`;
@@ -92,7 +93,10 @@ class QsLoader extends Base {
         const a = deg * Math.PI / 180, c = Math.cos(a) * s, n = Math.sin(a), x = jx + s * jw * 1.08;
         return `<line class="spark" stroke-width="${4.5 * k}" x1="${x + c * 8 * k}" y1="${jy + n * 8 * k}" x2="${x + c * 26 * k}" y2="${jy + n * 26 * k}" data-dx="${c * 20}" data-dy="${n * 20}"/>`;
       })).join('');
-      mark = `
+      const pc = (v) => +(v / A.box * 100).toFixed(2) + '%';
+      const sky = (A.sky || []).map(([n, l, t, r, b, x, y], i) => `<img class="sky ${n}" style="--i:${i};clip-path:inset(${pc(t)} ${pc(A.box - r)} ${pc(A.box - b)} ${pc(l)});transform-origin:${pc(x)} ${pc(y)}" src="${A[n]}" alt="" draggable="false">`).join('');
+      const rockets = A.rockets ? `<svg class="rockets" ${vb} aria-hidden="true">${A.rockets.map((d, i) => `<path style="--i:${i}" pathLength="100" d="${d}" stroke-width="${4.5 * k}"/>`).join('')}</svg>` : '';
+      mark = `${sky}${rockets}
         <svg ${vb} aria-hidden="true"><defs>
           <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${A.box}" height="${A.box}"><path class="draw" pathLength="100" d="${A.cord}" fill="none" stroke="#fff" stroke-width="${A.cordWidth}" stroke-dasharray="100 200"/></mask></defs>
           <image href="${A.cordImage}" width="${A.box}" height="${A.box}" mask="url(#${id}m)"/></svg>
@@ -101,8 +105,8 @@ class QsLoader extends Base {
         <div class="lift"><svg ${vb} aria-hidden="true" style="position:absolute;inset:0">${A.panes.map(([x, y, w, h], i) => `<rect class="pane" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="lit" style="--i:${i}" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('')}</svg>
           <img class="house" src="${A.house}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%">
           <svg ${vb} aria-hidden="true" style="position:absolute;inset:0"><defs><radialGradient id="${id}h"><stop stop-color="#FFE27A" stop-opacity=".85"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient></defs><circle class="halo" style="fill:url(#${id}h)" cx="${wx}" cy="${wy}" r="${62 * k}"/></svg></div>
-        ${layer('body')}<div class="charge"><i></i></div>${layer('hat')}
-        <svg ${vb} aria-hidden="true">${arc(ar, -1, 0)}${arc(ar, 1, 0)}${arc(ar * 1.17, -1, 1)}${arc(ar * 1.17, 1, 1)}${sparks}</svg>`;
+        ${layer('body')}<div class="charge"><i></i></div>${A.bow ? `<div class="bow" style="--_bow:url(${A.bow})"><img src="${A.bow}" alt="" draggable="false"><i></i></div>` : ''}${layer('hat')}
+        <svg ${vb} aria-hidden="true">${A.arcs ? arc(ar, -1, 0) + arc(ar, 1, 0) + arc(ar * 1.17, -1, 1) + arc(ar * 1.17, 1, 1) : ''}${sparks}</svg>`;
     } else {
       mark = `<img class="flat" src="${esc(logo)}" alt="" draggable="false">`;
       const d = 'M6 22C46 40 76 4 120 16S196 34 234 12';
@@ -119,6 +123,7 @@ class QsLoader extends Base {
       ${full ? layer2 : ''}</div>`;
     this._root = this.shadowRoot.querySelector('.root');
     this._art = A;
+    this._root.classList.toggle('tip', !!A?.rockets);
     this._season = S; this._look = '';
     this._resize(); this._sync(); this._text(); this._progress();
   }
@@ -144,6 +149,8 @@ class QsLoader extends Base {
     this._root.classList.toggle('dark', dark);
     this._root.querySelector('.bg').style.cssText = bg;
     if (site.font) this._root.style.setProperty('--_font', site.font);
+    const accent = (dark && S.accentDark) || S.accent;
+    if (accent) this._root.style.setProperty('--_accent', accent);
     const colors = (dark && S.colorsDark) || S.colors || ['#8FBE1E'];
     for (let i = 0; i < 3; i++) this._root.style.setProperty('--_c' + i, colors[i % colors.length]);
   }
@@ -180,6 +187,13 @@ class QsLoader extends Base {
       for (const s of $('.spark')) this._anims.push(waapi.animate(s, { opacity: [0, 1, 1, 0], transform: ['translate(0,0)', `translate(${s.dataset.dx}px,${s.dataset.dy}px)`], duration: 380, delay: land, ease: OUT }));
       go('.hat', { opacity: [0, 1], delay: land + 60, ...fade });
       go('.hat', { transform: ['translateY(-42%) rotate(24deg)', 'none'], duration: 760, delay: land + 60, ease: spring({ bounce: .42, duration: 420 }) });
+      // the bow ties itself, then the first fireworks open
+      go('.bow', { opacity: [0, 1], delay: land + 130, ...fade });
+      go('.bow', { transform: ['scale(.35,.2)', 'none'], duration: 620, delay: land + 130, ease: spring({ bounce: .38, duration: 380 }) });
+      $('.sky').forEach((s, i) => {
+        const delay = land + 40 + i * 90;
+        this._anims.push(waapi.animate(s, { opacity: [0, 1], delay, ...fade }), waapi.animate(s, { transform: ['scale(.08)', 'none'], duration: 520, delay, ease: OUT }));
+      });
     } else {
       go('.flat', { opacity: [0, 1], ...fade });
       go('.flat', { transform: ['translateY(-22%) scale(.9)', 'none'], duration: 760, ease: spring({ bounce: .4, duration: 420 }) });
@@ -277,16 +291,16 @@ const QuickSenseLoader = {
     try { return await (typeof work === 'function' ? work() : work); }
     finally { if (--jobs === 0) await this.hide(); }
   },
-  configure(opts) { Object.assign(config, opts); document.querySelectorAll?.('qs-loader:not([hidden])').forEach((l) => l._root && l._start()); return this; },
+  configure(opts) { Object.assign(config, opts); if (isBrowser) document.querySelectorAll('qs-loader:not([hidden])').forEach((l) => l._root && l._start()); return this; },
   addSeason(name, def) { delete seasons[name]; seasons[name] = def; return this; },
-  seasonFor: (date = new Date()) => seasonFor(date),
+  seasonFor: (date = new Date()) => seasonFor(date, config.festivals !== 'off'),
   get seasons() { return Object.keys(seasons); },
 };
 
 if (isBrowser) {
   const tag = document.currentScript;
   Object.assign(config, window.QuickSenseLoaderConfig);
-  for (const k of ['season', 'theme', 'size', 'background', 'effects', 'text', 'logo', 'progress']) if (tag?.dataset[k] !== undefined) config[k] = tag.dataset[k];
+  for (const k of ['season', 'festivals', 'theme', 'size', 'background', 'effects', 'text', 'logo', 'progress']) if (tag?.dataset[k] !== undefined) config[k] = tag.dataset[k];
   for (const k of ['minDuration', 'maxDuration']) if (+tag?.dataset[k] >= 0 && tag.dataset[k] !== '') config[k] = +tag.dataset[k];
   if (!customElements.get('qs-loader')) customElements.define('qs-loader', QsLoader);
   // data-auto: cover the page until it has loaded. data-auto="manual": until QuickSenseLoader.hide()

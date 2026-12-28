@@ -41,14 +41,32 @@ svg{overflow:visible}
 @keyframes halo{0%,46%{opacity:0}58%,84%{opacity:.75}100%{opacity:0}}
 @keyframes arc{0%,50%{opacity:0;transform:scale(.88)}60%{opacity:1}84%,100%{opacity:0;transform:scale(1.07)}}
 @keyframes hop{0%,46%{transform:none}53%{transform:translateY(-3.5%) rotate(-3deg)}61%{transform:none}65%{transform:translateY(-.7%)}69%,100%{transform:none}}
+/* New Year: this hat tips from its low corner, so the roof never shows a gap */
+.tip .hat{transform-origin:66% 34%}
+.live.tip .hat{animation-name:tip}
+@keyframes tip{0%,46%{transform:none}53%{transform:rotate(5deg)}61%{transform:none}65%{transform:rotate(1.2deg)}69%,100%{transform:none}}
+/* the lit window sends up two rockets, and the logo's own fireworks open where they end */
+.bow{transform-origin:47.3% 66.7%}.bow img{width:100%;height:100%}
+.bow i{position:absolute;inset:0;-webkit-mask:var(--_bow) 0 0/100% 100% no-repeat;mask:var(--_bow) 0 0/100% 100% no-repeat;overflow:hidden}
+.bow i::before{content:"";position:absolute;top:50%;height:36%;left:16%;width:14%;opacity:0;background:linear-gradient(100deg,#fff0,#fffbe6b8,#fff0)}
+.rockets path{fill:none;stroke:#F2B21B;stroke-linecap:round;stroke-dasharray:22 300;stroke-dashoffset:22;opacity:0}
+.live .fire{animation:burst 2.4s linear infinite;animation-delay:calc(var(--i)*170ms)}
+.live .stars{animation:twinkle 2.4s ease-in-out infinite;animation-delay:calc((var(--i) - 2)*260ms)}
+.live .rockets path{animation:rocket 2.4s cubic-bezier(.3,.1,.5,1) infinite;animation-delay:calc(var(--i)*170ms)}
+.live .bow i::before{animation:gleam 2.4s ease-in-out infinite}
+@keyframes burst{0%,12%{opacity:1;transform:none}30%{opacity:0;transform:translateY(2%) scale(1.05)}31%,57%{opacity:0;transform:scale(.06)}58%{opacity:1;transform:scale(.06);animation-timing-function:cubic-bezier(.12,.8,.25,1)}80%,100%{opacity:1;transform:none}}
+@keyframes twinkle{0%,24%,100%{transform:none}12%{transform:scale(.45) rotate(40deg)}}
+@keyframes rocket{0%,43%{stroke-dashoffset:22;opacity:0}45%{opacity:1}57%{stroke-dashoffset:-84;opacity:1}59%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes gleam{0%,36%{opacity:0;transform:translateX(0)}41%{opacity:1}56%{opacity:1}62%,100%{opacity:0;transform:translateX(290%)}}
+
 .known .lit{animation:none!important;transition:opacity .35s ease-out}
 .known .lit.on{opacity:1}
 .known .halo{animation:none!important;transition:opacity .5s;opacity:calc(var(--p,0)*.75)}
 .full .lit{animation:none!important;opacity:1}.full .halo{animation:none!important;opacity:.75}
 
-.label{--_ink:#14502a;--_hot:#58a00c;position:relative;z-index:1;margin:calc(var(--_size)*.05) 0 0;padding:0 16px;max-width:min(100cqw,34em);text-align:center;text-wrap:balance;
+.label{--_ink:#14502a;--_hot:var(--_accent,#58a00c);position:relative;z-index:1;margin:calc(var(--_size)*.05) 0 0;padding:0 16px;max-width:min(100cqw,34em);text-align:center;text-wrap:balance;
   font:600 clamp(13px,calc(var(--_size)*.095),22px)/1.4 var(--qs-font,var(--_font,system-ui,sans-serif));letter-spacing:.005em;color:var(--qs-text,var(--_ink))}
-.dark .label{--_ink:#e4f2df;--_hot:#c4ee3f}
+.dark .label{--_ink:#e4f2df;--_hot:var(--_accent,#c4ee3f)}
 .label[hidden]{display:none}
 .label i{font-style:normal;animation:dot 1.2s linear infinite}
 .label i:nth-of-type(2){animation-delay:.2s}.label i:nth-of-type(3){animation-delay:.4s}
@@ -71,6 +89,8 @@ svg{overflow:visible}
 .p{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);color:var(--c);opacity:var(--o);animation:fall var(--d) linear var(--w) infinite}
 .p svg{display:block;width:100%;height:100%;animation:sway var(--sd,4s) ease-in-out infinite alternate}
 .p.rain{width:max(1px,calc(var(--_size,200px)*.008));height:var(--s);border-radius:2px;background:linear-gradient(#0000,var(--c));animation-name:rain}
+.p.confetti svg{animation-name:flutter;animation-timing-function:linear;animation-direction:normal}
+@keyframes flutter{from{transform:rotate(var(--r0)) rotateX(0)}to{transform:rotate(calc(var(--r0) + 180deg)) rotateX(360deg)}}
 @keyframes fall{from{transform:translate3d(0,-14cqh,0)}to{transform:translate3d(var(--dx),112cqh,0)}}
 @keyframes rain{from{transform:translate3d(0,-24cqh,0) rotate(8deg)}to{transform:translate3d(-16cqh,112cqh,0) rotate(8deg)}}
 @keyframes sway{from{transform:translateX(-60%) rotate(var(--r0))}to{transform:translateX(60%) rotate(var(--r1))}}

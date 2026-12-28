@@ -4,15 +4,13 @@ Sabhi Quick Sense websites ke liye ek hi animated loader. Season ke hisaab se lo
 
 **Sabse aasan tareeka:** `npm install`, phir `npm run demo` chalao aur http://localhost:4173 kholo. Settings chuno, phir **Copy code**.
 
-Neeche jahan `USERNAME` likha hai, wahan apna GitHub username daalo.
-
 ## 1. Loader ko website mein laana
 
 | Tareeka | Kab | Kaise |
 |---|---|---|
 | **File** | Koi bhi website | `dist/quicksense-loader.js` apni site mein upload karo |
-| **npm** | React, Next.js, Vue | `npm install github:USERNAME/quicksense-loader#v1.0.0` |
-| **Link** | Repo **public** ho tabhi | `https://cdn.jsdelivr.net/gh/USERNAME/quicksense-loader@v1.0.0/dist/quicksense-loader.js` |
+| **npm** | React, Next.js, Vue | `npm install github:quick-sense-innovation/Quicksense-Loader#v1.1.0` |
+| **Link** | Repo **public** ho tabhi | `https://cdn.jsdelivr.net/gh/quick-sense-innovation/Quicksense-Loader@v1.1.0/dist/quicksense-loader.js` |
 
 Repo private ho to npm wala tareeka tabhi chalega jab us computer ya server (Vercel, Render) ko repo ka access ho. File wala tareeka hamesha chalta hai.
 
@@ -92,7 +90,8 @@ QuickSenseLoader.hide();
 | Background | `data-background` | `background` | `background` | `site` (website ka apna, default), `none` (aar-paar), `season`, `#ffffff` |
 | Seasonal effect | `data-effects` | `effects` | `effects` | `logo` (default), `full`, `off` |
 | Progress | `data-progress="page"` | `progress` | `progress` | Script tag: page ka asli load. Baaki: 0 se 100 |
-| Season | `data-season` | `season` | `season` | `auto` (default), `original`, `winter`, `spring`, `summer`, `monsoon`, `autumn` |
+| Season | `data-season` | `season` | `season` | `auto` (default), `original`, `winter`, `spring`, `summer`, `monsoon`, `autumn`, `newyear` |
+| Festival logo | `data-festivals` | - | - | `on` (default), `off` = New Year jaise festival logo nahi, sirf season wale |
 | Light / dark | `data-theme` | `theme` | `theme` | `auto` (default), `light`, `dark` |
 | Apna logo | `data-logo` | `logo` | `logo` | Transparent PNG, WebP ya SVG ka address |
 | Kam se kam samay | `data-min-duration` | `minDuration` | `minDuration` | Milliseconds, default `1200` |
@@ -132,8 +131,19 @@ CSS se ye bhi: `--qs-text` (text ka rang), `--qs-font`, `--qs-z`.
 | summer | 1 Apr - 30 Jun | Original | Sooraj |
 | monsoon | 1 Jul - 30 Sep | Original | Baarish |
 | autumn | 1 Oct - 14 Nov | Original | Patte |
+| **newyear** (festival) | 26 Dec 2026 - 7 Jan 2027 | New Year 2027 | Aatishbaazi, bow bandhta hai, confetti |
 
-Festival jodna ho to ye loader ki script ke baad chalao. Dates ke beech apne aap lagega:
+New Year 26 Dec se 7 Jan tak winter ki jagah aata hai, phir winter apne aap wapas. Kisi site par nahi chahiye to:
+
+```html
+<script src="/quicksense-loader.js" data-auto data-festivals="off"></script>
+```
+
+React, Next.js ya Vue mein: `QuickSenseLoader.configure({ festivals: 'off' })`. `season="newyear"` likhne se ye kisi bhi din dikh jaata hai.
+
+Topi par 2027 likha hai, isliye ye sirf isi saal chalta hai. Agle saal naya logo `Logo/New Year logo/` mein daalo, phir `tools/make-assets.mjs` aur `src/seasons.js` mein file aur dates badlo.
+
+Festival jodna ho to ye loader ki script ke baad chalao. Dates ke beech apne aap lagega. `10-25` har saal, `2027-10-25` sirf us saal. `festival: true` likhne par `festivals: 'off'` use bhi band karta hai:
 
 ```js
 QuickSenseLoader.addSeason('diwali', {
@@ -142,7 +152,7 @@ QuickSenseLoader.addSeason('diwali', {
 });
 ```
 
-`particle`: `snow`, `petal`, `rain`, `leaf`, `ember`, `none`. `scene`: `sun`, `puddle`. Aisa logo ek hi piece mein animate hota hai.
+`particle`: `snow`, `petal`, `rain`, `leaf`, `ember`, `confetti`, `none`. `scene`: `sun`, `puddle`. Aisa logo ek hi piece mein animate hota hai.
 
 **Sabhi sites par hamesha ke liye** badalna ho to `src/seasons.js` badlo, phir neeche wale steps.
 
@@ -154,7 +164,7 @@ npm run bundle
 npm test
 ```
 
-`Logo/` ki file badli ho to `npm run bundle` se pehle `npm run assets`. `dist` ko bhi commit karo, websites wahi use karti hain. Phir naya tag banao (`v1.0.1`) aur websites mein version badlo.
+`Logo/` ki file badli ho to `npm run bundle` se pehle `npm run assets`. `dist` ko bhi commit karo, websites wahi use karti hain. Phir naya tag banao (`v1.1.1`) aur websites mein version badlo.
 
 | Folder | Kya hai |
 |---|---|

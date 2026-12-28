@@ -10,15 +10,19 @@ export interface Look {
 export interface LoaderOptions extends Look { label?: string; logo?: string; progress?: number; minDuration?: number }
 export interface SeasonDefinition {
   /** Any transparent PNG/WebP/SVG. Leave out to keep the original logo. */
-  logo?: string; from?: string; to?: string; bg: string; bgDark?: string;
-  particle?: 'snow' | 'petal' | 'rain' | 'leaf' | 'ember' | 'none'; scene?: 'sun' | 'puddle'; colors?: string[]; colorsDark?: string[];
+  logo?: string;
+  /** 'MM-DD' every year, or 'YYYY-MM-DD' for one time only */
+  from?: string; to?: string;
+  /** Can be switched off with festivals: 'off' */
+  festival?: boolean; accent?: string; accentDark?: string; bg: string; bgDark?: string;
+  particle?: 'snow' | 'petal' | 'rain' | 'leaf' | 'ember' | 'confetti' | 'none'; scene?: 'sun' | 'puddle'; colors?: string[]; colorsDark?: string[];
 }
 export declare const QuickSenseLoader: {
   show(options?: LoaderOptions): HTMLElement | null;
   hide(): Promise<void>;
   progress(value: number): void;
   wrap<T>(work: Promise<T> | (() => T | Promise<T>), options?: LoaderOptions): Promise<T>;
-  configure(options: Look & { text?: string; logo?: string; minDuration?: number; maxDuration?: number }): typeof QuickSenseLoader;
+  configure(options: Look & { /** 'off' keeps festival logos (New Year) away; seasons still change */ festivals?: 'on' | 'off'; text?: string; logo?: string; minDuration?: number; maxDuration?: number }): typeof QuickSenseLoader;
   addSeason(name: string, definition: SeasonDefinition): typeof QuickSenseLoader;
   seasonFor(date?: Date): string;
   readonly seasons: string[];

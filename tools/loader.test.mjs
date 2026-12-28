@@ -5,7 +5,17 @@ import loader from '../dist/quicksense-loader.mjs';
 
 const on = (m, d) => loader.seasonFor(new Date(2027, m - 1, d, 12));
 test('season changes on the right days', () => {
-  for (const [m, d, s] of [[11, 14, 'autumn'], [11, 15, 'winter'], [1, 1, 'winter'], [2, 14, 'winter'], [2, 15, 'spring'], [2, 29, 'spring'], [4, 1, 'summer'], [7, 1, 'monsoon'], [10, 1, 'autumn']]) assert.equal(on(m, d), s, `${d}/${m}`);
+  for (const [m, d, s] of [[11, 14, 'autumn'], [11, 15, 'winter'], [1, 7, 'newyear'], [1, 8, 'winter'], [2, 14, 'winter'], [2, 15, 'spring'], [2, 29, 'spring'], [4, 1, 'summer'], [7, 1, 'monsoon'], [10, 1, 'autumn']]) assert.equal(on(m, d), s, `${d}/${m}`);
+});
+test('New Year shows only on its own dates, and winter stays around it', () => {
+  const at = (y, m, d) => loader.seasonFor(new Date(y, m - 1, d, 12));
+  for (const [y, m, d, s] of [[2026, 12, 25, 'winter'], [2026, 12, 26, 'newyear'], [2026, 12, 31, 'newyear'], [2027, 1, 1, 'newyear'], [2027, 1, 7, 'newyear'], [2027, 1, 8, 'winter'], [2027, 12, 31, 'winter'], [2028, 1, 1, 'winter']]) assert.equal(at(y, m, d), s, `${d}/${m}/${y}`);
+});
+test('festivals can be switched off', () => {
+  loader.configure({ festivals: 'off' });
+  assert.equal(on(1, 1), 'winter');
+  loader.configure({ festivals: 'on' });
+  assert.equal(on(1, 1), 'newyear');
 });
 test('every day of the year has a season', () => {
   for (let i = 0; i < 365; i++) assert.notEqual(loader.seasonFor(new Date(2027, 0, 1 + i, 12)), 'original');
