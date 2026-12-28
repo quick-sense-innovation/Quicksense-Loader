@@ -92,7 +92,8 @@ pre{margin:12px 0 0;padding:16px;background:#10261a;color:#e2f0df;border-radius:
 </main>
 <script>
 const L = window.QuickSenseLoader, $ = (id) => document.getElementById(id), pv = $('preview'), stage = document.querySelector('.stage');
-const today = () => { const s = L.seasonFor(); $('today').textContent = s === 'newyear' ? 'New Year' : s; };
+const NAMES = { newyear: 'New Year', republicday: 'Republic Day' };
+const today = () => { const s = L.seasonFor(); $('today').textContent = NAMES[s] || s; };
 today();
 const TEXT = $('text').value;
 const now = { site: 'White', season: 'auto', size: '', background: 'site', effects: 'logo', festivals: 'on', progress: '', theme: 'auto', tab: 'html' };
@@ -162,7 +163,7 @@ function group(id, items, apply, key = id, state = 'aria-pressed') {
 const background = () => { $('colour').hidden = now.background !== 'colour'; set('background', now.background === 'colour' ? $('colour').value : now.background); };
 const progress = () => { $('progrow').hidden = !now.progress; $('progout').textContent = $('prog').value + '%'; set('progress', now.progress && $('prog').value); };
 const size = (v) => { now.size = v; set('size', v); $('sizeout').textContent = v ? v + 'px' : 'Auto'; update(); };
-group('season', ['auto', 'original', 'winter', 'spring', 'summer', 'monsoon', 'autumn', 'newyear'].map((s) => [s, s === 'newyear' ? 'New Year' : s[0].toUpperCase() + s.slice(1)]), (s) => document.querySelectorAll('main qs-loader').forEach((l) => l.setAttribute('season', s)));
+group('season', ['auto', 'original', 'winter', 'spring', 'summer', 'monsoon', 'autumn', 'newyear', 'republicday'].map((s) => [s, NAMES[s] || s[0].toUpperCase() + s.slice(1)]), (s) => document.querySelectorAll('main qs-loader').forEach((l) => l.setAttribute('season', s)));
 group('festivals', [['on', 'On'], ['off', 'Off']], (v) => { L.configure({ festivals: v }); today(); });
 group('site', Object.keys(SITES).map((k) => [k, k]), (k) => { stage.style.cssText = SITES[k]; });
 group('background', [['site', "Website's own"], ['none', 'See-through'], ['season', 'Season colour'], ['colour', 'My colour']], background);

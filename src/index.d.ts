@@ -22,7 +22,7 @@ export declare const QuickSenseLoader: {
   hide(): Promise<void>;
   progress(value: number): void;
   wrap<T>(work: Promise<T> | (() => T | Promise<T>), options?: LoaderOptions): Promise<T>;
-  configure(options: Look & { /** 'off' keeps festival logos (New Year) away; seasons still change */ festivals?: 'on' | 'off'; text?: string; logo?: string; minDuration?: number; maxDuration?: number }): typeof QuickSenseLoader;
+  configure(options: Look & { /** 'off' keeps festival logos (New Year, Republic Day) away; seasons still change */ festivals?: 'on' | 'off'; text?: string; logo?: string; minDuration?: number; maxDuration?: number }): typeof QuickSenseLoader;
   addSeason(name: string, definition: SeasonDefinition): typeof QuickSenseLoader;
   seasonFor(date?: Date): string;
   readonly seasons: string[];

@@ -8,6 +8,7 @@ const WINTER = 'Logo/Winter logo/Snowy Green House Plug Logo.png';
 const NEWYEAR = 'Logo/New Year logo/Festive 2027 House Plug Icon.png';
 const SUMMER = 'Logo/Summer logo/Quick_Sense_Summer_Icon_Minimal.png';
 const MONSOON = 'Logo/Monsoon/Green Umbrella Energy House Icon.png';
+const REPUBLIC = 'Logo/Republic day/Quick_Sense_Republic_Day_Icon_Transparent.png';
 const PREVIEW = process.argv[2]; // optional folder for a visual check
 
 const load = async (file, crop) => {
@@ -275,6 +276,75 @@ async function monsoon() {
   return out;
 }
 
+async function republic() {
+  const im = await load(REPUBLIC), W = im.w, H = im.h, at = (x, y) => (y * W + x) * 4;
+  const parts = components(im, 40);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // faint specks left by the background remover
+    const id = parts.of[y * W + x], brush = x > 330 && y > 78 && y < 300;
+    if (id ? parts.boxes[id - 1].n < (brush ? 4 : 120) : !brush && ![-1, 1, -W, W].some((s) => parts.of[y * W + x + s] > 0)) im.d[at(x, y) + 3] = 0;
+  }
+  const area = async (d, extra = '') => (await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="${d}" fill="#fff" ${extra}/></svg>`)).ensureAlpha().raw().toBuffer()).filter((_, i) => i % 4 === 3);
+  const HOUSE = 'M0 0H300V104L322 118L340 138.500L365 162.500Q371 167 374.5 162Q376 159 376 154V134Q376 121.5 388 121.500H409Q421 121.5 421 134V195Q421 200 425 204.500L440 218L461 239Q467 246 466.5 253Q465 266 452 269.500H440Q431 271 431 282V372H0Z';
+  const RIBBON = 'M168 561C160 530 166 508 176 489C186 471 196 462 207 453C222 443 236 435.5 250 430C272 421 292 416 313 412.500C340 407 372 403.5 400 398.500C414 395 425 392 436 388.500C452 384 468 378 477 371L475 366C467 354 455 348 431 348V314C440 312 450 311.5 457 311.500C472 312 484 316 495 325C502 333 504 341 503 350C502 368 499 388 494 415C490 432 487 443 480 452C466 470 447 480 425 487C410 492 398 494.5 385 497C345 501 300 506 275 511C245 516 222 523 205 530C188 538 176 548 168 561Z';
+  const inHouse = await area(HOUSE), band = await area(RIBBON), wide = await area(RIBBON, 'stroke="#fff" stroke-width="12"'), rim = await area(RIBBON, 'stroke="#fff" stroke-width="5"');
+  const [house, pins, body, cord, brush, ribbon] = Array.from({ length: 6 }, () => blank(im));
+  // plug outline: straight sides, then the rounded bottom, then the collar
+  const inPlug = (x, y, g = 0) => { const dx = Math.abs(x - 316); return y >= 372 && (y <= 410 ? dx <= 120 + g : y <= 523 + g && (dx / (120 + g)) ** 2 + ((y - 410) / (113 + g)) ** 2 <= 1); };
+  const collar = (x, y) => y >= 520 && y < 542 && x > 284 && x < 347;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = at(x, y), j = i / 4; if (!im.d[i + 3]) continue;
+    if (x > 336 && y < 304) {
+      if (inHouse[j]) put(house, im, x, y, inHouse[j] / 255);
+      if (inHouse[j] < 255) put(brush, im, x, y);
+      continue;
+    }
+    if (y < 372 && x < 432 && inHouse[j]) { put(house, im, x, y); continue; }
+    const plug = inPlug(x, y, 1) || collar(x, y) || (y > 495 && y < 530 && x > 255 && x < 395 && !band[j]);
+    if (wide[j] && !plug) { put(ribbon, im, x, y); continue; }
+    if (plug) put(body, im, x, y);
+    // on the plug the ribbon takes its own soft shadow along
+    if (wide[j] && plug) put(ribbon, im, x, y, Math.max(band[j], rim[j] * .75, wide[j] * .35) / 255);
+    if ((y >= 541 || (x > 400 && y > 440) || (y >= 531 && x > 300 && x < 332)) && !wide[j]) put(cord, im, x, y);
+  }
+  // the strokes continue a little behind the house, so no gap opens while they move
+  const grow = (layer, times, ok) => { for (let n = 0; n < times; n++) { const from = Buffer.from(layer.d); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = at(x, y); if (from[i + 3] || !ok(x, y)) continue; for (const s of [4, -W * 4, W * 4, -4]) if (from[i + s + 3] > 200) { layer.d.set(from.subarray(i + s, i + s + 4), i); break; } } } };
+  for (let y = 78; y < 304; y++) for (let x = 337; x < 480; x++) { const i = at(x, y); if (inHouse[i / 4] && brush.d[i + 3]) brush.d[i + 3] = 0; }
+  grow(brush, 14, (x, y) => inHouse[at(x, y) / 4] > 0);
+
+  // ribbon under the wheel: carry its three stripes across
+  const L = 295, E = 416, mix = (a, b, t) => a + (b - a) * t, src = Buffer.from(im.d);
+  const knots = [[415.5, 395], [450, 427.5], [478.5, 458.5], [507.5, 491]];
+  for (let y = 380; y < 510; y++) for (let x = L + 1; x < E; x++) if (Math.hypot(x - 355.25, y - 444.7) <= 62) ribbon.d[at(x, y) + 3] = 0;
+  for (let x = L + 1; x < E; x++) {
+    const t = (x - L) / (E - L), k = knots.map(([a, b]) => mix(a, b, t) + Math.sin(t * Math.PI) * 1.5);
+    for (let y = Math.floor(k[0]) - 1; y < k[3] + 1; y++) {
+      if (Math.hypot(x - 355.25, y - 444.7) > 62) continue;
+      const s = Math.max(0, y < k[1] ? 0 : y < k[2] ? 1 : 2), v = Math.min(1, Math.max(0, (y - k[s]) / (k[s + 1] - k[s])));
+      const a = at(L, Math.round(mix(knots[s][0], knots[s + 1][0], v))), b = at(E, Math.round(mix(knots[s][1], knots[s + 1][1], v)));
+      ribbon.d.set([0, 1, 2].map((c) => Math.round(mix(src[a + c], src[b + c], t))).concat(Math.round(255 * Math.min(1, Math.max(0, Math.min(y + 1 - k[0], k[3] - y))))), at(x, y));
+    }
+  }
+  // the plug under ribbon and wheel is healed from the clean plastic above and below
+  const covered = (x, y) => wide[y * W + x] || Math.hypot(x - 355.25, y - 444.7) < 60, healed = [];
+  for (let x = 195; x <= 437; x++) for (let y = 373; y < 530; y++) {
+    if (!covered(x, y) || !body.d[at(x, y) + 3]) continue;
+    let a = y, b = y; while (a > 373 && covered(x, a)) a--; while (b < 530 && covered(x, b)) b++;
+    a -= 2; const low = (inPlug(x, b, -3) || collar(x, b)) && im.d[at(x, b) + 3] > 240, t = low ? (y - a) / (b - a) : 0, i = at(x, y);
+    const shade = low ? 1 : 1 - .45 * smooth(y, a, 523);
+    for (let c = 0; c < 3; c++) body.d[i + c] = mix(im.d[at(x, a) + c] * shade, low ? im.d[at(x, b) + c] : 0, t);
+    body.d[i + 3] = 255; healed.push([x, y]);
+  }
+  for (let pass = 0; pass < 3; pass++) { const from = Buffer.from(body.d); for (const [x, y] of healed) for (let c = 0; c < 3; c++) { let s = 0, n = 0; for (let a = -9; a <= 9; a++) { const j = at(x + a, y); if (from[j + 3] > 250) { s += from[j + c]; n++; } } if (n) body.d[at(x, y) + c] = s / n; } }
+
+  const doors = [[247, 290, 283, 371], [338, 381, 283, 371]]; doors.pad = 8;
+  splitDoors(im, house, pins, doors);
+  for (const [x0, x1, y0] of doors) for (let y = y0 + 1; y < 376; y++) for (let x = x0; x <= x1; x++)
+    put(pins, im, x, y, 1, Math.min(x1 - 9, Math.max(x0 + 9, x)), Math.min(366, Math.max(y0 + 11, y)));
+  const out = { house, pins, body, cord, brush, ribbon }, S = 500;
+  for (const k in out) { const c = { d: Buffer.alloc(S * S * 4), w: S, h: S }; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) put(c, out[k], x, y, 1, x + 139, y + 82); out[k] = c; }
+  return out;
+}
+
 function components(im, min) {
   const of = new Int32Array(im.w * im.h), boxes = []; let biggest = 0, best = 0;
   for (let s = 0; s < of.length; s++) {
@@ -295,9 +365,9 @@ function components(im, min) {
 
 const layers = async (set, width, quality) => { const o = {}; for (const k in set) { const b = await webp(set[k], width, quality); o[k] = uri(b); if (PREVIEW) preview.push(b); } return o; };
 const preview = [];
-const o = await layers(await original(), 499), w = await layers(await winter(), 640), n = await layers(await newyear(), 600, 70), s = await layers(await summer(), 600, 70), r = await layers(await monsoon(), 600, 70);
+const o = await layers(await original(), 499), w = await layers(await winter(), 640), n = await layers(await newyear(), 600, 70), s = await layers(await summer(), 600, 70), r = await layers(await monsoon(), 600, 70), b = await layers(await republic(), 500, 82);
 
-const out = { original: o, winter: w, newyear: n, summer: s, monsoon: r };
+const out = { original: o, winter: w, newyear: n, summer: s, monsoon: r, republicday: b };
 writeFileSync('src/assets.generated.js', '// Generated by tools/make-assets.mjs - do not edit by hand.\nexport default ' + JSON.stringify(out) + ';\n');
 for (const k in out) console.log(k, (JSON.stringify(out[k]).length / 1024).toFixed(0) + ' KB');
 

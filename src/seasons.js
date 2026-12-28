@@ -58,6 +58,19 @@ const MONSOON_ART = {
   fling: [[140, 390, -1, -.15], [208, 220, -.9, -.6], [328, 95, -.45, -1], [518, 65, .2, -1], [678, 95, .7, -.85], [795, 190, 1, -.35]],
 };
 
+const REPUBLIC_ART = {
+  ...art.republicday, box: 500, shift: 0,
+  cordImage: art.republicday.cord, cord: 'M171 452C174 474 195 486 223 486C291 486 323 430 361 404C391 385 436 382 465 410', cordWidth: 54, pulse: 6.5,
+  panes: [[147, 105, 26, 24], [180, 105, 26, 24], [147, 136, 26, 25], [180, 136, 26, 25]],
+  window: [177, 133], joint: [177, 289, 120],
+  // the three brush strokes behind the house, in painting order: [path, width]
+  strokes: [['M190 70C250 20 340 0 480 78', 84], ['M268 126C320 86 400 66 474 104', 56], ['M286 204C320 150 400 110 486 152', 84]],
+  // the way the ribbon wraps round the plug
+  wrap: ['M288 249C340 240 366 252 356 290C346 345 270 360 216 366C130 380 40 396 28 484', 118],
+  // Ashok Chakra: [centre x, centre y, radius]
+  chakra: [216.25, 362.7, 51.6],
+};
+
 /**
  * One entry per season. `art` is the logo, everything else is mood.
  *   from / to   : 'MM-DD' every year, or 'YYYY-MM-DD' for one time only; inclusive, used by season="auto"
@@ -74,6 +87,8 @@ export const seasons = {
   summer:   { art: SUMMER_ART, from: '04-01', to: '06-30', bg: '#FFF3C4', bgDark: '#2A2008', particle: 'mote', colors: ['#F5A800', '#FFC62E', '#A9CF1B'], colorsDark: ['#FFD25A', '#FFE9A3', '#C4EE3F'], accent: '#B06F00', accentDark: '#FFD25A' },
   monsoon:  { art: MONSOON_ART, from: '07-01', to: '09-30', bg: '#D7E7EA', bgDark: '#0F2229', particle: 'shower', colors: ['#3E9BD0', '#6DB6DC', '#5AA7C8'], colorsDark: ['#7CC8F2', '#A9DCF7', '#5FB2E0'], accent: '#1676AD', accentDark: '#6CC7F5' },
   autumn:   { art: ORIGINAL_ART, from: '10-01', to: '11-14', bg: '#FCEBD3', bgDark: '#28180B', particle: 'leaf', colors: ['#E07A1F', '#C9501C', '#EBA92B'] },
+  // every year from 23 January to Beating Retreat on the 29th
+  republicday: { art: REPUBLIC_ART, festival: true, from: '01-23', to: '01-29', bg: '#FFF6EA', bgDark: '#0B1A3A', particle: 'petal', colors: ['#FF8A1F', '#F7B52C', '#2E9E44'], colorsDark: ['#FF9A3C', '#FFFFFF', '#4DBF62'], accent: '#C75300', accentDark: '#FFB066' },
   // the hat says 2027, so this one carries full dates and never comes back with an old year on it
   newyear:  { art: NEWYEAR_ART, festival: true, from: '2026-12-26', to: '2027-01-07', bg: '#FFF4DA', bgDark: '#10231A', particle: 'confetti', colors: ['#D99A0B', '#C8201E', '#2C8A35'], colorsDark: ['#FFD25A', '#F0524B', '#7CC93F'], accent: '#B06F00', accentDark: '#FFD25A' },
 };

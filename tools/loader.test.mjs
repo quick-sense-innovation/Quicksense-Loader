@@ -11,9 +11,12 @@ test('New Year shows only on its own dates, and winter stays around it', () => {
   const at = (y, m, d) => loader.seasonFor(new Date(y, m - 1, d, 12));
   for (const [y, m, d, s] of [[2026, 12, 25, 'winter'], [2026, 12, 26, 'newyear'], [2026, 12, 31, 'newyear'], [2027, 1, 1, 'newyear'], [2027, 1, 7, 'newyear'], [2027, 1, 8, 'winter'], [2027, 12, 31, 'winter'], [2028, 1, 1, 'winter']]) assert.equal(at(y, m, d), s, `${d}/${m}/${y}`);
 });
+test('Republic Day comes back every year, 23 to 29 January', () => {
+  for (const y of [2027, 2028, 2031]) for (const [d, s] of [[22, 'winter'], [23, 'republicday'], [26, 'republicday'], [29, 'republicday'], [30, 'winter']]) assert.equal(loader.seasonFor(new Date(y, 0, d, 12)), s, `${d}/1/${y}`);
+});
 test('festivals can be switched off', () => {
   loader.configure({ festivals: 'off' });
-  assert.equal(on(1, 1), 'winter');
+  assert.equal(on(1, 1), 'winter'); assert.equal(on(1, 26), 'winter');
   loader.configure({ festivals: 'on' });
   assert.equal(on(1, 1), 'newyear');
 });

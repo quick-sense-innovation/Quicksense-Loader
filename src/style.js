@@ -91,6 +91,18 @@ svg{overflow:visible}
 .wet .fx.full .p.rain{animation-name:rain}
 /* full screen: the rain keeps clear of the logo, which has its own sheltered rain */
 .wet .fx.full{--_r:min(var(--_want,var(--qs-size,var(--_conf,clamp(120px,25vmin,190px)))),76cqw,58cqh);-webkit-mask:radial-gradient(circle at 50% calc(50% - 20px),#0000 calc(var(--_r)*.7),#000 calc(var(--_r)*1.15));mask:radial-gradient(circle at 50% calc(50% - 20px),#0000 calc(var(--_r)*.7),#000 calc(var(--_r)*1.15))}
+/* Republic Day: the current turns the wheel, a gleam runs along the ribbon and out through the strokes, which wave like a flag */
+.brush,.ribbon{transform-origin:58% 27%}.brush svg,.ribbon svg{position:absolute;inset:0;width:100%;height:100%}
+.live .brush image,.live .ribbon image,.still .brush image,.still .ribbon image{mask:none}
+.brush i,.ribbon i{position:absolute;inset:0;-webkit-mask:var(--_art) 0 0/100% 100% no-repeat;mask:var(--_art) 0 0/100% 100% no-repeat;overflow:hidden}
+.brush i::before,.ribbon i::before{content:"";position:absolute;top:0;height:100%;left:0;width:24%;opacity:0;background:linear-gradient(90deg,#fff0,#fffbe6a0,#fff0)}
+.live .chakra{animation:wheel 2.4s cubic-bezier(.45,0,.2,1) infinite}
+.live .brush{animation:wave 2.4s ease-in-out infinite}
+.live .ribbon i::before{animation:glint 2.4s ease-in-out infinite}
+.live .brush i::before{animation:glint 2.4s ease-in-out .28s infinite}
+@keyframes wheel{0%,32%{transform:none}84%,100%{transform:rotate(90deg)}}
+@keyframes wave{0%,46%{transform:none}55%{transform:rotate(-4.5deg) skewY(-3deg) scaleX(1.05)}66%{transform:rotate(3deg) skewY(2.5deg) scaleX(.98)}77%{transform:rotate(-1.6deg) skewY(-1deg)}88%,100%{transform:none}}
+@keyframes glint{0%,40%{opacity:0;transform:translateX(0)}45%{opacity:1}64%{opacity:1}70%,100%{opacity:0;transform:translateX(330%)}}
 
 .known .lit{animation:none!important;transition:opacity .35s ease-out}
 .known .lit.on{opacity:1}
